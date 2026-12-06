@@ -85,7 +85,7 @@ begin
   where link.document_id = saved.id and link.user_id = saved.user_id and link.embedded and not (link.attachment_id = any(file_ids));
   insert into public.document_attachments (document_id, attachment_id, user_id, embedded)
   select saved.id, file_id, saved.user_id, true from unnest(file_ids) as f(file_id)
-  on conflict (document_id, attachment_id) do nothing;
+  on conflict on constraint document_attachments_pkey do nothing;
   return saved;
 end;
 $$;

@@ -6,12 +6,30 @@ import { Buffer } from 'node:buffer'
 import { env } from 'node:process'
 import type { Database } from '../../src/types/database.generated'
 
+function pdfFixture(label: string) {
+  const content = '0.2 0.3 0.5 rg\n8 8 104 104 re f\n%' + label + '\n'
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 120 120] /Contents 4 0 R >>',
+    '<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream',
+  ]
+  let pdf = '%PDF-1.4\n'
+  const positions = objects.map((item, index) => {
+    const offset = pdf.length
+    pdf += (index + 1) + ' 0 obj\n' + item + '\nendobj\n'
+    return String(offset).padStart(10, '0') + ' 00000 n \n'
+  })
+  return Buffer.from(pdf + 'xref\n0 5\n0000000000 65535 f \n' + positions.join('') +
+    'trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n' + pdf.length + '\n%%EOF\n')
+}
+
 test('edita páginas y administra archivos privados en el workspace', async ({ page, request }, info) => {
   const origin = env.VITE_SUPABASE_URL!
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY!
   const supabase = createClient<Database>(origin, key, { auth: { persistSession: false, autoRefreshToken: false } })
   const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
-  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión (' + (login.error?.code ?? 'sin sesión') + ').')
   await page.addInitScript((session) => {
     localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
   }, login.data.session)
@@ -74,6 +92,12 @@ test('edita páginas y administra archivos privados en el workspace', async ({ p
   await page.getByRole('listitem').filter({ hasText: name }).getByRole('button', { name: 'Restaurar' }).click()
   await page.getByRole('button', { name: 'Biblioteca' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: name })).toBeVisible()
+
+  const pdf = 'guia-' + suffix + '.pdf'
+  await page.getByLabel('Seleccionar archivos').setInputFiles({ name: pdf, mimeType: 'application/pdf', buffer: pdfFixture(suffix) })
+  await page.getByRole('button', { name: 'Ver ' + pdf }).click()
+  await expect(page.getByLabel('Vista de la página 1')).toHaveAttribute('width', '192')
+  await page.getByRole('button', { name: 'Cerrar vista previa' }).click()
 
   await page.goto(documentUrl)
   await expect(page.getByLabel('Contenido del documento')).toContainText('Anota')

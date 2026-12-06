@@ -2,7 +2,7 @@ import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blockno
 import { SuggestionMenu, SyntaxHighlightingExtension } from '@blocknote/core/extensions'
 import { es } from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
-import { getDefaultReactSlashMenuItems, SuggestionMenuController, useCreateBlockNote } from '@blocknote/react'
+import { FilePanel, FilePanelController, getDefaultReactSlashMenuItems, SuggestionMenuController, UploadTab, useCreateBlockNote, type FilePanelProps } from '@blocknote/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Info, Link2, Paperclip, Plus, Redo2, Undo2 } from 'lucide-react'
 import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
@@ -24,20 +24,33 @@ const statusLabel = {
 }
 const highlight = SyntaxHighlightingExtension({ createHighlighter: async () => (await import('./editor-highlighter')).createHighlighter() })
 const mediaKeys = ['files', 'project-files', 'storage-usage']
+const unavailableMedia = 'data:,'
 
 class EditorFiles {
   readonly items = new Map<string, Promise<string>>()
-  requests = new AbortController()
+  readonly requests = new AbortController()
+  private disposal: ReturnType<typeof setTimeout> | undefined
 
   resume() {
-    if (this.requests.signal.aborted) this.requests = new AbortController()
+    clearTimeout(this.disposal)
   }
 
   close() {
-    this.requests.abort()
-    this.items.forEach((asset) => { void asset.then((url) => { if (url) URL.revokeObjectURL(url) }) })
-    this.items.clear()
+    this.disposal = setTimeout(() => {
+      this.requests.abort()
+      this.items.forEach((asset) => { void asset.then((url) => { if (url.startsWith('blob:')) URL.revokeObjectURL(url) }) })
+      this.items.clear()
+    }, 0)
   }
+}
+
+function PrivateFilePanel({ blockId }: FilePanelProps) {
+  const [loading, setLoading] = useState(false)
+  const tab = 'Subir archivo'
+  return <div>
+    <FilePanel blockId={blockId} defaultOpenTab={tab} tabs={[{ name: tab, tabPanel: <UploadTab blockId={blockId} setLoading={setLoading} /> }]} />
+    {loading && <p role="status" className="rounded-b-md bg-popover px-2 py-1 text-sm text-muted-foreground">Subiendo archivo…</p>}
+  </div>
 }
 
 class EditorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -112,7 +125,7 @@ function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
     },
     resolveFileUrl: (reference) => {
       const id = attachmentId(reference)
-      if (!id) return Promise.resolve('')
+      if (!id) return Promise.resolve(unavailableMedia)
       const existing = resources.items.get(id)
       if (existing) return existing
       const signal = resources.requests.signal
@@ -121,7 +134,7 @@ function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
         return URL.createObjectURL(blob)
       }).catch(() => {
         if (resources.items.get(id) === result) resources.items.delete(id)
-        return ''
+        return unavailableMedia
       })
       resources.items.set(id, result)
       return result
@@ -219,7 +232,7 @@ function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
       </details>
       <div className="min-w-0 rounded-lg border border-border bg-card py-3 [&_.bn-editor]:min-h-64 [&_.bn-editor]:px-8 [&_.bn-editor]:wrap-anywhere sm:[&_.bn-editor]:px-14">
         <BlockNoteView className="document-block-note" editor={editor} theme={theme === 'dark' || (theme === 'system' && prefersDark) ? 'dark' : 'light'}
-          editable={!blocked} slashMenu={false} onChange={() => {
+          editable={!blocked} slashMenu={false} filePanel={false} onChange={() => {
             if (!readOnly) save.change(jsonContent(editor.document))
             setOutline(currentOutline())
           }}>
@@ -228,6 +241,7 @@ function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
             { title: 'Aviso', subtext: 'Destaca información', group: 'Bloques', aliases: ['callout', 'aviso', 'destacar'], icon: <Info size={18} />,
               onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, { type: 'callout' }) },
           ], query))} />
+          {!blocked && <FilePanelController filePanel={PrivateFilePanel} />}
         </BlockNoteView>
       </div>
       {linking && <FormDialog title="Enlazar documento" onClose={() => setLinking(false)} onSave={(form) => {

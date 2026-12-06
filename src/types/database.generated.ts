@@ -438,10 +438,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            project_file_collection: {
-              Row: { attachment_id: string | null; project_id: string | null }
-              Relationships: []
-            }
+            "project_file_collection": {
+                  Row: {
+                    "attachment_id": string | null,"project_id": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
+                }
           }
           Functions: {
             "attachment_usage":

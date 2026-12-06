@@ -33,7 +33,8 @@ export function FilesWorkspace({ projectId, readOnly = false }: { projectId?: st
   const scoped = (files.data ?? []).filter((file) => !projectId || linked.has(file.id))
   const active = scoped.filter((file) => !file.deleted_at && file.upload_status === 'ready')
   const folders = Array.from(new Set(active.flatMap((file) => file.virtual_folder ? [file.virtual_folder] : []))).sort()
-  const items = (view === 'active' ? active.filter((file) => !folder || file.virtual_folder === folder) :
+  const currentFolder = folders.includes(folder) ? folder : ''
+  const items = (view === 'active' ? active.filter((file) => !currentFolder || file.virtual_folder === currentFolder) :
     scoped.filter((file) => view === 'trash' ? file.deleted_at && file.upload_status === 'ready' : ['reserved', 'failed', 'orphaned'].includes(file.upload_status)))
     .filter((file) => (file.display_name + ' ' + (file.virtual_folder ?? '')).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
 
@@ -55,12 +56,12 @@ export function FilesWorkspace({ projectId, readOnly = false }: { projectId?: st
       </div>
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
         <Input type="search" aria-label="Buscar archivos" placeholder="Buscar archivos…" value={search} onChange={(event) => setSearch(event.target.value)} />
-        {view === 'active' && <Select aria-label="Filtrar por carpeta" value={folder} onChange={(event) => setFolder(event.target.value)}>
+        {view === 'active' && <Select aria-label="Filtrar por carpeta" value={currentFolder} onChange={(event) => setFolder(event.target.value)}>
           <option value="">Todas las carpetas</option>
           {folders.map((name) => <option key={name} value={name}>{name}</option>)}
         </Select>}
       </div>
-      {view === 'active' && !readOnly && <UploadControl project={projectId} folder={folder} drop />}
+      {view === 'active' && !readOnly && <UploadControl project={projectId} folder={currentFolder} drop />}
       {items.length ? <ul className="divide-y divide-border rounded-lg border border-border bg-card">
         {items.map((file) => <li key={file.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
           <File className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -90,7 +91,7 @@ export function FilesWorkspace({ projectId, readOnly = false }: { projectId?: st
             }}>Descartar</Button>
           </div>}
         </li>)}
-      </ul> : <Empty title={search || folder ? 'No hay archivos que coincidan' : view === 'trash' ? 'La papelera está vacía' : view === 'uploads' ? 'No hay cargas pendientes' : 'Aún no hay archivos'} />}
+      </ul> : <Empty title={search || (view === 'active' && currentFolder) ? 'No hay archivos que coincidan' : view === 'trash' ? 'La papelera está vacía' : view === 'uploads' ? 'No hay cargas pendientes' : 'Aún no hay archivos'} />}
       {editing && <FormDialog title="Editar archivo" onClose={() => setEditing(undefined)} onSave={async (form) => {
         const values = new FormData(form)
         const rawName = values.get('name')

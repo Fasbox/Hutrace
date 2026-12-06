@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"attachments": {
                   Row: {
-                    "bucket": string,"created_at": string,"deleted_at": string | null,"display_name": string,"id": string,"mime_type": string,"original_name": string,"project_id": string | null,"sha256": string | null,"size_bytes": number,"storage_path": string,"updated_at": string,"upload_status": string,"user_id": string,"virtual_folder": string | null
+                    "bucket": string,"created_at": string,"deleted_at": string | null,"display_name": string,"id": string,"mime_type": string,"original_name": string,"project_id": string | null,"reservation_expires_at": string | null,"sha256": string | null,"size_bytes": number,"storage_path": string,"updated_at": string,"upload_status": string,"user_id": string,"virtual_folder": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bucket"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"id"?: string,"mime_type": string,"original_name": string,"project_id"?: string | null,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"updated_at"?: string,"upload_status"?: string,"user_id"?: string,"virtual_folder"?: string | null
+                    "bucket"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"id"?: string,"mime_type": string,"original_name": string,"project_id"?: string | null,"reservation_expires_at"?: string | null,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"updated_at"?: string,"upload_status"?: string,"user_id"?: string,"virtual_folder"?: string | null
                   }
                   Update: {
-                    "bucket"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"id"?: string,"mime_type"?: string,"original_name"?: string,"project_id"?: string | null,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"updated_at"?: string,"upload_status"?: string,"user_id"?: string,"virtual_folder"?: string | null
+                    "bucket"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"id"?: string,"mime_type"?: string,"original_name"?: string,"project_id"?: string | null,"reservation_expires_at"?: string | null,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"updated_at"?: string,"upload_status"?: string,"user_id"?: string,"virtual_folder"?: string | null
                   }
                   Relationships: [
                     {
@@ -81,14 +81,14 @@ isOneToOne: false
                   ]
                 },"document_attachments": {
                   Row: {
-                    "attachment_id": string,"created_at": string,"document_id": string,"user_id": string
+                    "attachment_id": string,"created_at": string,"document_id": string,"embedded": boolean,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attachment_id": string,"created_at"?: string,"document_id": string,"user_id"?: string
+                    "attachment_id": string,"created_at"?: string,"document_id": string,"embedded"?: boolean,"user_id"?: string
                   }
                   Update: {
-                    "attachment_id"?: string,"created_at"?: string,"document_id"?: string,"user_id"?: string
+                    "attachment_id"?: string,"created_at"?: string,"document_id"?: string,"embedded"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -210,6 +210,32 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"project_attachments": {
+                  Row: {
+                    "attachment_id": string,"project_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attachment_id": string,"project_id": string,"user_id": string
+                  }
+                  Update: {
+                    "attachment_id"?: string,"project_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_attachments_attachment_id_user_id_fkey"
+      columns: ["attachment_id","user_id"]
+isOneToOne: false
+      referencedRelation: "attachments"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "project_attachments_project_id_user_id_fkey"
+      columns: ["project_id","user_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","user_id"]
+    }
                   ]
                 },"project_tags": {
                   Row: {
@@ -415,18 +441,80 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "duplicate_task":
+            "attachment_usage":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"duplicate_document":
+{ Args: { "document_key": string }; Returns: string
+                           },
+"duplicate_task":
 { Args: { "task_key": string }; Returns: string
                            },
 "extract_document_plain_text":
 { Args: { "source": Json }; Returns: string
                            },
+"finish_attachment":
+{ Args: { "file_key": string }; Returns: {
+              "bucket": string,
+"created_at": string,
+"deleted_at": string | null,
+"display_name": string,
+"id": string,
+"mime_type": string,
+"original_name": string,
+"project_id": string | null,
+"reservation_expires_at": string | null,
+"sha256": string | null,
+"size_bytes": number,
+"storage_path": string,
+"updated_at": string,
+"upload_status": string,
+"user_id": string,
+"virtual_folder": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "attachments"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "is_authorized_owner":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"move_document":
+{ Args: { "document_key": string,"parent_key"?: string,"project_key"?: string }; Returns: undefined
                            },
 "place_task":
 { Args: { "anchor_key"?: string,"details"?: Json,"next_status": string,"project_key"?: string,"task_key": string }; Returns: undefined
                            },
+"reconcile_attachment":
+{ Args: { "discard"?: boolean,"file_key": string }; Returns: undefined
+                           },
+"reserve_attachment":
+{ Args: { "file_hash"?: string,"file_name": string,"file_size": number,"file_type": string,"folder_name"?: string,"project_key"?: string }; Returns: {
+              "bucket": string,
+"created_at": string,
+"deleted_at": string | null,
+"display_name": string,
+"id": string,
+"mime_type": string,
+"original_name": string,
+"project_id": string | null,
+"reservation_expires_at": string | null,
+"sha256": string | null,
+"size_bytes": number,
+"storage_path": string,
+"updated_at": string,
+"upload_status": string,
+"user_id": string,
+"virtual_folder": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "attachments"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "save_document_revision":
 { Args: { "document_id": string,"expected_revision": number,"next_content": Json,"next_schema_version"?: number }; Returns: {
               "content": NonNullable<Json>,
@@ -452,6 +540,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_document_trash":
+{ Args: { "document_key": string,"trashed": boolean }; Returns: undefined
+                           },
 "trash_task":
 { Args: { "task_key": string }; Returns: undefined
                            }

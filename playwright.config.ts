@@ -1,7 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const workspace = process.env.HUTRACE_TEST_WORKSPACE === '1'
+
 export default defineConfig({
   testDir: './tests/e2e',
+  testMatch: workspace ? 'workspace.spec.ts' : 'login.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
@@ -12,8 +15,8 @@ export default defineConfig({
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
     env: {
-      VITE_SUPABASE_URL: '',
-      VITE_SUPABASE_PUBLISHABLE_KEY: '',
+      VITE_SUPABASE_URL: workspace ? process.env.VITE_SUPABASE_URL ?? '' : '',
+      VITE_SUPABASE_PUBLISHABLE_KEY: workspace ? process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '' : '',
     },
   },
   projects: [

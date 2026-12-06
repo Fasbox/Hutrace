@@ -43,3 +43,5 @@ jobs:
           name: database-types
           path: src/types/database.generated.ts
           if-no-files-found: error
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-workspace-e2e.mjs

@@ -8,6 +8,7 @@ import { labelFor, priority, readForm, taskForm, taskStatus, type Project, type 
 import { addChecklistItem, checklistQuery, duplicateTask, saveTask, taskLinksQuery, trashTask, updateChecklistItem } from '@/features/workspace/repository'
 import { TagEditor } from '@/features/workspace/tag-editor'
 import { useChange } from '@/features/workspace/use-change'
+import TaskMaterials from './task-materials'
 
 export function TaskChecklist({ task }: { task: Task }) {
   const checklist = useQuery(checklistQuery(task.id))
@@ -86,8 +87,9 @@ export function TaskEditor({ task, parent, project, projects, tasks, onClose, on
           }}><Trash2 className="size-4 text-destructive" /></Button>
         </>
       )}
-      details={task && canEdit && (
+      details={task && (
         <>
+          {canEdit && <>
           <TaskChecklist key={task.id} task={task} />
           <section className="grid gap-2 border-t border-border px-5 py-4">
             <div className="flex items-center justify-between gap-2">
@@ -103,6 +105,8 @@ export function TaskEditor({ task, parent, project, projects, tasks, onClose, on
             {!children.length && <p className="text-sm text-muted-foreground">Sin subtareas.</p>}
           </section>
           {linkQuery.isSuccess && <TagEditor kind="task" id={task.id} selected={linkQuery.data.filter((link) => link.task_id === task.id).map((link) => link.tag_id)} />}
+          </>}
+          <TaskMaterials key={task.id} task={task} readOnly={!canEdit} />
         </>
       )}
     >

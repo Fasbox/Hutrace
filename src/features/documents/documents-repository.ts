@@ -1,0 +1,66 @@
+import { queryOptions } from '@tanstack/react-query'
+import { allRows } from '@/features/workspace/repository'
+import { getSupabaseClient } from '@/lib/supabase/client'
+import type { Json, Tables } from '@/types/database.generated'
+import { RevisionConflict } from './revision-save'
+
+const db = getSupabaseClient
+const metadata = 'id,user_id,project_id,parent_id,title,position,is_pinned,updated_at,deleted_at'
+export type DocumentEntry = Pick<Tables<'documents'>, 'id' | 'user_id' | 'project_id' | 'parent_id' | 'title' | 'position' | 'is_pinned' | 'updated_at' | 'deleted_at'>
+export type DocumentRecord = Tables<'documents'>
+
+export const documentsQuery = queryOptions({
+  queryKey: ['documents'],
+  queryFn: ({ signal }) => allRows((from, to) => db().from('documents').select(metadata).eq('document_type', 'document')
+    .order('position').order('id').range(from, to).abortSignal(signal)),
+})
+
+export async function getDocument(id: string, signal?: AbortSignal) {
+  const base = db().from('documents').select().eq('id', id).eq('document_type', 'document')
+  const { data, error } = await (signal ? base.abortSignal(signal) : base).maybeSingle()
+  if (error || !data) throw new Error('El documento no está disponible.')
+  return data
+}
+
+export function documentQuery(id: string) {
+  return queryOptions({
+    queryKey: ['document', id],
+    queryFn: ({ signal }) => getDocument(id, signal),
+  })
+}
+
+export async function createDocument(title: string, project: string | null, parent: string | null) {
+  const { data, error } = await db().from('documents').insert({ title, project_id: project, parent_id: parent }).select('id').single()
+  if (error) throw new Error('No pudimos crear el documento.')
+  return data.id
+}
+
+export async function updateDocument(id: string, values: { title?: string; is_pinned?: boolean }) {
+  const { error } = await db().from('documents').update(values).eq('id', id).select('id').single()
+  if (error) throw new Error('No pudimos actualizar el documento.')
+}
+
+export async function moveDocument(id: string, project: string | null, parent: string | null) {
+  const { error } = await db().rpc('move_document', {
+    document_key: id, ...(project ? { project_key: project } : {}), ...(parent ? { parent_key: parent } : {}),
+  })
+  if (error) throw new Error('No pudimos mover el documento a esa ubicación.')
+}
+
+export async function setDocumentTrash(id: string, trashed: boolean) {
+  const { error } = await db().rpc('set_document_trash', { document_key: id, trashed })
+  if (error) throw new Error(trashed ? 'No pudimos enviar el documento a la papelera.' : 'No pudimos restaurar el documento.')
+}
+
+export async function duplicateDocument(id: string) {
+  const { data, error } = await db().rpc('duplicate_document', { document_key: id })
+  if (error || !data) throw new Error('No pudimos duplicar el documento.')
+  return data
+}
+
+export async function saveRevision(id: string, revision: number, content: Json) {
+  const { data, error } = await db().rpc('save_document_revision', { document_id: id, expected_revision: revision, next_content: content })
+  if (error?.code === '40001') throw new RevisionConflict()
+  if (error || !data) throw new Error('No pudimos guardar tus cambios.')
+  return data.revision
+}

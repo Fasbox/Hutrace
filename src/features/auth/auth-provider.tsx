@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AuthContext } from './auth-context'
 import { isSupabaseConfigured } from '@/lib/env'
+import { queryClient } from '@/lib/query/client'
 import { getSupabaseClient } from '@/lib/supabase/client'
 
 function clearPrivateDrafts() {
@@ -15,7 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [isAuthorized, setIsAuthorized] = useState(false)
   const [isLoading, setIsLoading] = useState(isSupabaseConfigured)
-  const [error, setError] = useState<string | null>(isSupabaseConfigured ? null : 'Configura Supabase para iniciar sesión.')
+  const [error, setError] = useState<string | null>(isSupabaseConfigured ? null : 'El inicio de sesión no está disponible en este momento.')
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -30,19 +31,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthorized(false)
       setError(null)
       setIsLoading(Boolean(nextSession))
-      if (!nextSession) return
+      if (!nextSession) {
+        queryClient.clear()
+        return
+      }
 
       async function verifyAuthorization() {
         try {
           const result = await supabase.rpc('is_authorized_owner')
           if (requestVersion !== version) return
-          if (result.error) throw new Error('No fue posible verificar el acceso con la base de datos.')
+          if (result.error) throw new Error('No pudimos comprobar tu acceso.')
 
           const authorized = result.data === true
           setIsAuthorized(authorized)
-          setError(authorized ? null : 'Esta cuenta no está autorizada para acceder a ProjectHub.')
+          setError(authorized ? null : 'Esta cuenta no tiene acceso a Hutrace.')
         } catch {
-          if (requestVersion === version) setError('No fue posible verificar el acceso con la base de datos.')
+          if (requestVersion === version) setError('No pudimos comprobar tu acceso. Intenta iniciar sesión otra vez.')
         } finally {
           if (requestVersion === version) setIsLoading(false)
         }

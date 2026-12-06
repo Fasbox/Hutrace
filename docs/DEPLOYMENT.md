@@ -9,12 +9,12 @@ Crea un repositorio privado y vacío en GitHub. Revisa con `git status --short` 
 ```powershell
 git add .
 git diff --cached --stat
-git commit -m "Inicializa ProjectHub"
+git commit -m "Inicializa Hutrace"
 git remote add origin https://github.com/TU-USUARIO/TU-REPOSITORIO.git
 git push -u origin main
 ```
 
-En Cloudflare, abre **Workers & Pages → Create application → Continue to Pages → Import an existing Git repository**. Autoriza la integración de GitHub para el repositorio de ProjectHub y selecciona estos valores:
+En Cloudflare, abre **Workers & Pages → Create application → Continue to Pages → Import an existing Git repository**. Autoriza la integración de GitHub para el repositorio de Hutrace y usa los siguientes valores.
 
 | Campo | Valor |
 | --- | --- |

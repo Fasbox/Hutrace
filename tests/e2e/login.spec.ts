@@ -2,9 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test('muestra acceso privado sin credenciales simuladas', async ({ page }) => {
   await page.goto('/login')
+  await expect(page).toHaveTitle('Hutrace')
   await expect(page.getByRole('heading', { name: 'Acceso privado' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Continuar con Google' })).toBeDisabled()
-  await expect(page.getByRole('alert')).toContainText('Configura Supabase')
+  await expect(page.getByRole('alert')).toContainText('El inicio de sesión no está disponible')
 })
 
 test('no produce desplazamiento horizontal en móvil', async ({ page }) => {

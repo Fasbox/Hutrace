@@ -1,6 +1,6 @@
 # Seguridad y aprovisionamiento
 
-RLS es la frontera de datos; las rutas React no la sustituyen. `anon` no recibe privilegios; `authenticated` recibe SELECT/INSERT/UPDATE bajo políticas. DELETE físico queda revocado hasta implementar purga confirmada. Storage no tiene acceso público ni borrado cliente.
+RLS protege los datos mediante el propietario autenticado. Los permisos limitan los campos que el cliente puede escribir y permiten quitar vínculos de tareas y documentos. El bucket privado exige una reserva vigente para la carga. El cliente solo puede borrar objetos de cargas huérfanas sin referencias. La purga definitiva de archivos guardados corresponde a la Fase 4.
 
 ## Aprovisionar al propietario
 
@@ -16,8 +16,8 @@ RLS es la frontera de datos; las rutas React no la sustituyen. `anon` no recibe 
    ```
 
 6. Desactiva **Allow new users to sign up** y comprueba que tu usuario sigue en **Authentication → Users**.
-7. Cierra sesión en ProjectHub y entra otra vez con la misma cuenta. Prueba también en una ventana privada.
+7. Cierra sesión en Hutrace y entra otra vez con la misma cuenta. Prueba también en una ventana privada.
 
 El índice singleton impide un segundo propietario. Nunca autorices por correo desde React ni expongas `service_role`.
 
-El cliente usa PKCE, recuperación/refresco y borra borradores privados al salir. Validar extensión/MIME no equivale a antivirus. El stack local nunca debe exponerse públicamente. Las pruebas SQL no se ejecutaron inicialmente por falta de Docker.
+El cliente usa PKCE y borra al cerrar sesión los borradores guardados en ese navegador. Cada borrador se identifica con el propietario y el documento. El autoguardado aplica el contenido si coincide la revisión esperada y actualiza sus vínculos a archivos en la misma transacción.

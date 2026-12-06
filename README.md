@@ -1,8 +1,8 @@
-# ProjectHub
+# Hutrace
 
-Workspace privado, mobile-first, para gestionar proyectos freelance. La Fase 0 implementa la base técnica: React/Vite, autenticación Google con Supabase, autorización de propietario único en PostgreSQL, RLS, Storage privado, navegación responsive, sistema visual y pruebas iniciales.
+Espacio privado para gestionar proyectos freelance. Incluye acceso con Google y gestión de clientes, proyectos y tareas desde escritorio y móvil.
 
-No hay datos simulados ni módulos de negocio marcados como terminados. El estado verificable está en `docs/DEVELOPMENT_STATUS.md`.
+El estado de cada entrega está en `docs/DEVELOPMENT_STATUS.md`.
 
 ## Requisitos
 

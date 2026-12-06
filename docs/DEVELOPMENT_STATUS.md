@@ -1,6 +1,6 @@
 # Estado de desarrollo
 
-Última actualización: 2026-12-05 (America/Bogota).
+Última actualización: 2026-12-06 (America/Bogota).
 
 ## Fase 0 implementada en código
 
@@ -26,7 +26,23 @@
 - La migración `20261205000100` quedó aplicada y registrada en Supabase alojado. Se confirmó RLS en `public.projects` y `storage.objects`, y el bucket `private-files` está marcado como privado con un límite de 20 MiB por archivo.
 - La identidad de Google confirmada del propietario quedó aprovisionada. Supabase creó su perfil y preferencias. Se verificó que Google sigue habilitado y que los nuevos registros están desactivados.
 
-## Bloqueos
+La persona propietaria confirmó que pudo entrar desde su navegador.
 
-- Falta verificar desde el navegador del propietario que su cuenta entra al workspace y conserva el acceso al recargar.
-- Fases 1–4 no iniciadas; sus rutas declaran el estado y no ofrecen acciones falsas.
+## Fase 1 en validación
+
+- Hutrace es la marca de la interfaz. Inicio muestra las tareas con vencimientos hasta hoy y los proyectos en curso.
+- Clientes con contacto, notas, proyectos asociados y archivo. Proyectos con cliente, alcance, entregables, favoritos, archivo, recuperación y progreso.
+- Tareas por proyecto o globales, subtareas, checklist, etiquetas, descripción con vista previa, prioridades, filtros, lista, tabla, Kanban y calendario de vencimientos.
+- La migración `20261205000200` añade etiquetas de proyecto y operaciones atómicas para ordenar, mover, duplicar y retirar tareas. Mover una tarea conserva las subtareas y los enlaces existentes. Duplicar crea una tarea pendiente, copia el checklist sin marcar y copia las etiquetas.
+- La instalación de dnd-kit y react-markdown conservó cero alertas en la auditoría de npm. Las dependencias nuevas declaran licencia MIT.
+- El borrador de Fase 1 pasó los trabajos `web` y `database` en GitHub Actions. La base aislada aplicó ambas migraciones, ejecutó 35 comprobaciones pgTAP y generó los tipos incorporados al cliente. En local pasaron lint, typecheck, compilación, 7 pruebas de Vitest y 6 casos de Playwright.
+- El entorno alojado sigue en Fase 0. La versión de Fase 1 quedó en revisión en el [PR #1](https://github.com/Fasbox/Hutrace/pull/1).
+
+## Fase 2 validada en el entorno de pruebas
+
+- Documentos globales y por proyecto con árboles de páginas, menú de bloques, tablas, avisos, desplegables, código resaltado, índice por encabezados y enlaces internos.
+- Autoguardado por revisión con guardado tras una pausa de 1,5 segundos, borradores por usuario y documento, reintento y resolución explícita de conflictos.
+- Biblioteca de archivos por proyecto y global, carga directa, consumo, carpetas virtuales, búsqueda por nombre y carpeta, descargas, vistas previas de imágenes y PDF, papelera y restauración. Los documentos y las tareas pueden reutilizar archivos existentes.
+- Pasaron lint, typecheck, compilación, 10 pruebas unitarias y 6 pruebas de acceso en Chromium de escritorio y móvil. CI aplicó las migraciones en Supabase temporal, pasó 61 comprobaciones pgTAP y generó los tipos del cliente. En ese mismo entorno pasaron los 2 recorridos autenticados, uno por tamaño de pantalla, con edición, imagen pegada, descarga privada, vista previa de PDF y restauración.
+- El editor y la vista previa cargan sus paquetes al abrirlos. La compilación todavía advierte sobre el tamaño del paquete principal y el del editor.
+- El [PR #2](https://github.com/Fasbox/Hutrace/pull/2) se basa en la Fase 1. La publicación queda pendiente.

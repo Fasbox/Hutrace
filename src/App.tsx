@@ -6,8 +6,14 @@ import { AuthCallbackPage } from '@/features/auth/auth-callback-page'
 import { LoginPage } from '@/features/auth/login-page'
 import { ProtectedRoute } from '@/features/auth/protected-route'
 
-const FoundationPage = lazy(() => import('@/features/dashboard/foundation-page'))
-const WorkspacePage = lazy(() => import('@/components/shared/workspace-page'))
+const HomePage = lazy(() => import('@/features/dashboard/home-page'))
+const ClientsPage = lazy(() => import('@/features/clients/clients-page'))
+const ProjectsPage = lazy(() => import('@/features/projects/projects-page'))
+const ProjectPage = lazy(() => import('@/features/projects/project-page'))
+const TasksPage = lazy(() => import('@/features/tasks/tasks-page'))
+const SettingsPage = lazy(() => import('@/features/settings/settings-page'))
+const DocumentsPage = lazy(() => import('@/features/documents/documents-page'))
+const FilesPage = lazy(() => import('@/features/files/files-page'))
 
 export default function App() {
   return (
@@ -17,8 +23,14 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route index element={<Navigate to="/inicio" replace />} />
-          <Route path="/inicio" element={<Suspense fallback={<RouteSkeleton />}><FoundationPage /></Suspense>} />
-          <Route path="/:section" element={<Suspense fallback={<RouteSkeleton />}><WorkspacePage /></Suspense>} />
+          <Route path="/inicio" element={<Suspense fallback={<RouteSkeleton />}><HomePage /></Suspense>} />
+          <Route path="/clientes" element={<Suspense fallback={<RouteSkeleton />}><ClientsPage /></Suspense>} />
+          <Route path="/proyectos" element={<Suspense fallback={<RouteSkeleton />}><ProjectsPage /></Suspense>} />
+          <Route path="/proyectos/:projectId" element={<Suspense fallback={<RouteSkeleton />}><ProjectPage /></Suspense>} />
+          <Route path="/tareas" element={<Suspense fallback={<RouteSkeleton />}><TasksPage /></Suspense>} />
+          <Route path="/documentos" element={<Suspense fallback={<RouteSkeleton />}><DocumentsPage /></Suspense>} />
+          <Route path="/archivos" element={<Suspense fallback={<RouteSkeleton />}><FilesPage /></Suspense>} />
+          <Route path="/configuracion" element={<Suspense fallback={<RouteSkeleton />}><SettingsPage /></Suspense>} />
           <Route path="*" element={<Navigate to="/inicio" replace />} />
         </Route>
       </Route>

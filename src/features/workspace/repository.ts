@@ -15,7 +15,7 @@ function guard(error: { code: string } | null) {
   throw new Error('No se pudo guardar o consultar la información. Inténtalo de nuevo.')
 }
 
-async function allRows<T>(load: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { code: string } | null }>) {
+export async function allRows<T>(load: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { code: string } | null }>) {
   const rows: T[] = []
   const size = 500
   for (let from = 0; ; from += size) {

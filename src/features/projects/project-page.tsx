@@ -1,5 +1,5 @@
 import { Archive, ArrowLeft, Pencil, RotateCcw, Star, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,10 @@ import { clientsQuery, projectLinksQuery, projectsQuery, tagsQuery, tasksQuery, 
 import { useChange } from '@/features/workspace/use-change'
 import { ProjectEditor } from './project-editor'
 
+const DocumentsWorkspace = lazy(() => import('@/features/documents/documents-page').then(({ DocumentsWorkspace }) => ({ default: DocumentsWorkspace })))
+const FilesWorkspace = lazy(() => import('@/features/files/files-page').then(({ FilesWorkspace }) => ({ default: FilesWorkspace })))
+const views = { resumen: 'Resumen', tareas: 'Tareas', documentos: 'Documentos', archivos: 'Archivos' }
+
 export default function ProjectPage() {
   const { projectId } = useParams()
   const projects = useQuery(projectsQuery)
@@ -21,7 +25,7 @@ export default function ProjectPage() {
   const change = useChange()
   const [editing, setEditing] = useState(false)
   const [params, setParams] = useSearchParams()
-  const detail = params.get('panel') === 'tareas'
+  const panel = params.get('panel') ?? 'resumen'
   const project = projects.data?.find((entry) => entry.id === projectId)
 
   if (projects.isPending) return <RouteSkeleton />
@@ -52,11 +56,15 @@ export default function ProjectPage() {
       } />
       {project.deleted_at && <Empty title="Este proyecto está en la papelera." detail="Recupéralo para consultar sus tareas." />}
       {!project.deleted_at && <>
-        <div className="mb-5 flex gap-1 border-b border-border pb-2" role="group" aria-label="Vistas del proyecto">
-          <Button variant={!detail ? 'secondary' : 'ghost'} aria-pressed={!detail} onClick={() => setParams({})}>Resumen</Button>
-          <Button variant={detail ? 'secondary' : 'ghost'} aria-pressed={detail} onClick={() => setParams({ panel: 'tareas' })}>Tareas</Button>
+        <div className="mb-5 flex flex-wrap gap-1 border-b border-border pb-2" role="group" aria-label="Vistas del proyecto">
+          {Object.entries(views).map(([value, label]) => <Button key={value} variant={panel === value ? 'secondary' : 'ghost'}
+            aria-pressed={panel === value} onClick={() => setParams(value === 'resumen' ? {} : { panel: value })}>{label}</Button>)}
         </div>
-        {detail ? <TasksWorkspace key={project.id} projectId={project.id} /> : (
+        {panel === 'tareas' ? <TasksWorkspace key={project.id} projectId={project.id} /> : panel === 'documentos' ? (
+          <Suspense fallback={<RouteSkeleton />}><DocumentsWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
+        ) : panel === 'archivos' ? (
+          <Suspense fallback={<RouteSkeleton />}><FilesWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
+        ) : (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
             <section className="grid content-start gap-4">
               {context.map(([label, value]) => value && <div key={label} className="rounded-lg border border-border bg-card p-4"><h2 className="font-semibold">{label}</h2><p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{value}</p></div>)}

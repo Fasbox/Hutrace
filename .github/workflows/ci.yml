@@ -34,6 +34,9 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - name: Enable email for the temporary test account
+        run: |
+          sed -i '/"email": {/,/"enabled":/s/"enabled": false/"enabled": true/' supabase/config.jsonc
       - run: npx supabase start
       - run: npx supabase db reset
       - run: npx supabase test db
@@ -43,3 +46,5 @@ jobs:
           name: database-types
           path: src/types/database.generated.ts
           if-no-files-found: error
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-workspace-e2e.mjs

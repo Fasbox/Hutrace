@@ -24,8 +24,9 @@
 - En `https://hutrace.pages.dev/login`, el botón de Google inicia OAuth con PKCE y abre la pantalla de acceso de Google. Pages sirve `/auth/callback` con HTTP 200.
 - El cliente usa `src/types/database.generated.ts` generado por GitHub Actions a partir de las migraciones.
 - La migración `20261205000100` quedó aplicada y registrada en Supabase alojado. Se confirmó RLS en `public.projects` y `storage.objects`, y el bucket `private-files` está marcado como privado con un límite de 20 MiB por archivo.
+- La identidad de Google confirmada del propietario quedó aprovisionada. Supabase creó su perfil y preferencias. Se verificó que Google sigue habilitado y que los nuevos registros están desactivados.
 
 ## Bloqueos
 
-- Falta el primer inicio de sesión de la cuenta propietaria en Hutrace. Después hay que autorizar su UUID, cerrar nuevos registros y verificar el regreso desde Google y el acceso al workspace.
+- Falta verificar desde el navegador del propietario que su cuenta entra al workspace y conserva el acceso al recargar.
 - Fases 1–4 no iniciadas; sus rutas declaran el estado y no ofrecen acciones falsas.

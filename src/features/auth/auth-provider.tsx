@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       async function verifyAuthorization() {
         try {
-          const result = await supabase.rpc('is_authorized_owner') as { data: unknown; error: unknown }
+          const result = await supabase.rpc('is_authorized_owner')
           if (requestVersion !== version) return
           if (result.error) throw new Error('No fue posible verificar el acceso con la base de datos.')
 

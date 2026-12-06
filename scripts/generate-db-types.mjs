@@ -20,5 +20,6 @@ if (!output.includes('export type Database')) {
 }
 
 mkdirSync(typesDir, { recursive: true })
-writeFileSync(new URL('database.generated.ts', typesDir), output, 'utf8')
+const normalized = output.replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '').trimEnd() + '\n'
+writeFileSync(new URL('database.generated.ts', typesDir), normalized, 'utf8')
 log('Tipos generados en src/types/database.generated.ts')

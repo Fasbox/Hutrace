@@ -20,11 +20,12 @@
 - `npm run build`: correcto; queda una advertencia de chunk principal de 712 kB (208 kB gzip) a optimizar al crecer las rutas.
 - `npm audit`: 0 vulnerabilidades durante la instalación.
 - `db:start` y `db:types` requieren un runtime de contenedores. El CLI no encuentra Docker ni Podman. `db:test` intentó conectarse a `127.0.0.1:54322` y no pudo iniciar las pruebas.
+- El primer push a GitHub (`21643cf`) pasó los trabajos `web` y `database`. CI aplicó la migración en un Supabase temporal, pasó pgTAP y publicó el artefacto `database-types`.
+- Supabase Auth alojado respondió con la clave publicable. Google todavía está desactivado en el proyecto alojado.
+- El cliente usa `src/types/database.generated.ts` generado por GitHub Actions a partir de las migraciones.
 
 ## Bloqueos
 
-- El trabajo de base de datos de GitHub Actions aún espera el primer push. Comprueba las migraciones y pgTAP en un Supabase temporal, y ofrece los tipos generados como artefacto. Docker en el PC es opcional para este flujo.
-- Falta publicar la interfaz de validación en Cloudflare Pages y comprobar el acceso OAuth real con la cuenta propietaria.
-- Falta incorporar los tipos del artefacto `database-types` cuando termine en verde el trabajo de base de datos.
-- Migración y pgTAP requieren una ejecución real en PostgreSQL antes de declarar la Fase 0 completamente verificada.
+- Falta aplicar la migración al proyecto alojado con una sesión autorizada de Supabase.
+- Falta publicar la interfaz en Cloudflare Pages y comprobar OAuth con la cuenta propietaria.
 - Fases 1–4 no iniciadas; sus rutas declaran el estado y no ofrecen acciones falsas.

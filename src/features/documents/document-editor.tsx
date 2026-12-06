@@ -25,6 +25,7 @@ const statusLabel = {
 const highlight = SyntaxHighlightingExtension({ createHighlighter: async () => (await import('./editor-highlighter')).createHighlighter() })
 const mediaKeys = ['files', 'project-files', 'storage-usage']
 const unavailableMedia = 'data:,'
+const unsupportedBlocks = new Set([es.slash_menu.audio.title, es.slash_menu.video.title])
 
 class EditorFiles {
   readonly items = new Map<string, Promise<string>>()
@@ -237,7 +238,7 @@ function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
             setOutline(currentOutline())
           }}>
           <SuggestionMenuController triggerCharacter="/" getItems={(query) => Promise.resolve(filterSuggestionItems([
-            ...getDefaultReactSlashMenuItems(editor),
+            ...getDefaultReactSlashMenuItems(editor).filter((item) => !unsupportedBlocks.has(item.title)),
             { title: 'Aviso', subtext: 'Destaca información', group: 'Bloques', aliases: ['callout', 'aviso', 'destacar'], icon: <Info size={18} />,
               onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, { type: 'callout' }) },
           ], query))} />

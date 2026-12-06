@@ -76,8 +76,9 @@ test('edita páginas y administra archivos privados en el workspace', async ({ p
   const payload = { name, mimeType: 'text/plain', buffer: Buffer.from('Información privada ' + suffix) }
   await page.getByLabel('Seleccionar archivos').setInputFiles(payload)
   await expect(page.getByRole('listitem').filter({ hasText: name })).toBeVisible()
+  const reserved = page.waitForResponse((response) => response.ok() && response.url().endsWith('/rpc/reserve_attachment'))
   await page.getByLabel('Seleccionar archivos').setInputFiles(payload)
-  await expect(page.getByText('Archivo disponible.', { exact: true })).toBeVisible()
+  await reserved
   await expect(page.getByRole('listitem').filter({ hasText: name })).toHaveCount(1)
   const { data } = await supabase.from('attachments').select('storage_path').eq('display_name', name).single()
   if (!data) throw new Error('No se encontró el archivo subido.')

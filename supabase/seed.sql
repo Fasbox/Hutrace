@@ -1,0 +1,1 @@
+-- Sin datos sintéticos. El propietario se aprovisiona explícitamente siguiendo docs/SECURITY.md.

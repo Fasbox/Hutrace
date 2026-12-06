@@ -7,7 +7,8 @@ create index documents_parent_idx on public.documents (parent_id) where parent_i
 create index document_attachments_file_idx on public.document_attachments (attachment_id);
 create index task_attachments_file_idx on public.task_attachments (attachment_id);
 
-revoke update on public.documents from authenticated;
+revoke insert, update on public.documents from authenticated;
+grant insert (id, project_id, parent_id, document_type, title, icon, position, is_pinned) on public.documents to authenticated;
 grant update (title, icon, is_pinned, position) on public.documents to authenticated;
 grant delete on public.task_attachments, public.document_attachments, public.task_documents to authenticated;
 create policy task_attachments_owner_unlink on public.task_attachments for delete to authenticated

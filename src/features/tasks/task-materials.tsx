@@ -5,12 +5,13 @@ import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { documentsQuery } from '@/features/documents/documents-repository'
-import { canPreview, FilePreview } from '@/features/files/file-preview'
+import { FilePreview } from '@/features/files/file-preview'
 import { downloadFile, filesQuery, type Attachment } from '@/features/files/files-repository'
 import { UploadControl } from '@/features/files/upload-control'
 import { LoadFailure, Select } from '@/features/workspace/components'
 import type { Task } from '@/features/workspace/model'
 import { useChange } from '@/features/workspace/use-change'
+import { canPreview } from '@/lib/storage/file-rules'
 import { getSupabaseClient } from '@/lib/supabase/client'
 
 const db = getSupabaseClient
@@ -97,7 +98,7 @@ export default function TaskMaterials({ task, readOnly = false }: { task: Task; 
               onClick={() => void downloadFile(file).catch(() => toast.error('No pudimos descargar el archivo.'))}><Download className="size-4" /></Button>
           </>}
           {!readOnly && <Button type="button" size="icon" variant="ghost" aria-label={'Quitar ' + (file?.display_name ?? 'archivo')} disabled={busy}
-            onClick={() => change.act(() => updateFileLink(task.id, id, true), ['task-attachments'])}><X className="size-4" /></Button>}
+            onClick={() => change.act(() => updateFileLink(task.id, id, true), ['task-attachments', 'project-files'])}><X className="size-4" /></Button>}
         </li>
       })}</ul>
       {!readOnly && <>
@@ -108,7 +109,7 @@ export default function TaskMaterials({ task, readOnly = false }: { task: Task; 
             {availableFiles.filter((item) => !fileIds.includes(item.id)).map((item) => <option key={item.id} value={item.id}>{item.display_name}</option>)}
           </Select>
           <Button type="button" size="icon" variant="outline" disabled={!attachment || busy} aria-label="Adjuntar archivo de la biblioteca" onClick={() => {
-            void change.run(() => updateFileLink(task.id, attachment), ['task-attachments']).then(() => setAttachment('')).catch(() => undefined)
+            void change.run(() => updateFileLink(task.id, attachment), ['task-attachments', 'project-files']).then(() => setAttachment('')).catch(() => undefined)
           }}><Link2 className="size-4" /></Button>
         </div>
       </>}

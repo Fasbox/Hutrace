@@ -42,6 +42,10 @@ export function formatBytes(size: number) {
   return new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(value) + ' ' + unit
 }
 
+const imageTypes = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+export function isPreviewImage(mime: string) { return imageTypes.has(mime) }
+export function canPreview(mime: string) { return isPreviewImage(mime) || mime === 'application/pdf' }
+
 const uuid = '[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}'
 const reference = new RegExp('^hutrace-file:(' + uuid + ')$')
 

@@ -1,6 +1,6 @@
 import { ArrowLeft, Copy, FileText, FolderInput, Pencil, Pin, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { RouteSkeleton } from '@/components/shared/route-skeleton'
@@ -10,7 +10,7 @@ import { useChange } from '@/features/workspace/use-change'
 import { createDocument, documentQuery, documentsQuery, duplicateDocument, moveDocument, setDocumentTrash, updateDocument, type DocumentEntry } from './documents-repository'
 
 const Editor = lazy(() => import('./document-editor'))
-const keys = ['documents', 'document']
+const keys = ['documents', 'document', 'project-files']
 const spanish = new Intl.Collator('es', { sensitivity: 'base' })
 
 function sorted(a: DocumentEntry, b: DocumentEntry) {
@@ -56,6 +56,7 @@ export function DocumentsWorkspace({ projectId, readOnly = false }: { projectId?
   const trash = params.get('vista') === 'papelera'
   const [search, setSearch] = useState('')
   const [dialog, setDialog] = useState<Action>()
+  const [savedPage, setSavedPage] = useState<string>()
   const documents = useQuery(documentsQuery)
   const projects = useQuery(projectsQuery)
   const change = useChange()
@@ -64,6 +65,8 @@ export function DocumentsWorkspace({ projectId, readOnly = false }: { projectId?
   const parent = selected?.parent_id ? pages.find((page) => page.id === selected.parent_id) : undefined
   const project = selected?.project_id ? projects.data?.find((item) => item.id === selected.project_id) : undefined
   const locked = readOnly || Boolean(selected?.deleted_at || project?.archived_at || project?.deleted_at) || Boolean(selected?.project_id && !project)
+  const onSaveState = useCallback((saved: boolean) => setSavedPage(saved && active ? active : undefined), [active])
+  const actionsBlocked = change.busy || savedPage !== active
   const filter = search.trim().toLocaleLowerCase()
   const scope = pages.filter((page) => (!projectId || page.project_id === projectId) && Boolean(page.deleted_at) === trash && page.title.toLocaleLowerCase().includes(filter))
 
@@ -103,11 +106,11 @@ export function DocumentsWorkspace({ projectId, readOnly = false }: { projectId?
             <Button size="icon" variant="ghost" aria-label="Fijar documento" aria-pressed={selected.is_pinned} disabled={change.busy} onClick={() => change.act(() => updateDocument(selected.id, { is_pinned: !selected.is_pinned }), keys)}>
               <Pin className={'size-4 ' + (selected.is_pinned ? 'fill-current text-primary' : '')} />
             </Button>
-            <Button size="icon" variant="ghost" aria-label="Duplicar documento" disabled={change.busy} onClick={() => {
+            <Button size="icon" variant="ghost" aria-label="Duplicar documento" disabled={actionsBlocked} onClick={() => {
               void change.run(() => duplicateDocument(selected.id), keys).then((id) => { if (typeof id === 'string') void navigate(location(id)) }).catch(() => undefined)
             }}><Copy className="size-4" /></Button>
-            <Button size="icon" variant="ghost" aria-label="Mover documento" onClick={() => setDialog({ kind: 'move', page: selected })}><FolderInput className="size-4" /></Button>
-            <Button size="icon" variant="ghost" aria-label="Enviar documento a la papelera" disabled={change.busy} onClick={() => {
+            <Button size="icon" variant="ghost" aria-label="Mover documento" disabled={actionsBlocked} onClick={() => setDialog({ kind: 'move', page: selected })}><FolderInput className="size-4" /></Button>
+            <Button size="icon" variant="ghost" aria-label="Enviar documento a la papelera" disabled={actionsBlocked} onClick={() => {
               if (window.confirm('¿Enviar este documento y sus subpáginas a la papelera?')) {
                 void change.run(() => setDocumentTrash(selected.id, true), keys).then(() => navigate(location(undefined, false))).catch(() => undefined)
               }
@@ -117,7 +120,7 @@ export function DocumentsWorkspace({ projectId, readOnly = false }: { projectId?
             void change.run(() => setDocumentTrash(selected.id, false), keys).then(() => navigate(location(selected.id, false))).catch(() => undefined)
           }}><RotateCcw className="size-4" />Restaurar documento</Button>}
         </header>
-        <OpenDocument key={selected.id + ':' + (selected.project_id ?? '')} page={selected} pages={pages} readOnly={locked} />
+        <OpenDocument key={selected.id + ':' + (selected.project_id ?? '')} page={selected} pages={pages} readOnly={locked} onSaveState={onSaveState} />
       </article> : <div className="hidden md:block"><Empty title={active ? 'El documento no está disponible en esta vista' : 'Selecciona un documento'} /></div>}
       {dialog && <DocumentDialog dialog={dialog} pages={pages} projects={projects.data} onClose={() => setDialog(undefined)} onSave={async (title, destination, ancestor) => {
         if (dialog.kind === 'create') {
@@ -134,11 +137,11 @@ export function DocumentsWorkspace({ projectId, readOnly = false }: { projectId?
   )
 }
 
-function OpenDocument({ page, pages, readOnly }: { page: DocumentEntry; pages: DocumentEntry[]; readOnly: boolean }) {
+function OpenDocument({ page, pages, readOnly, onSaveState }: { page: DocumentEntry; pages: DocumentEntry[]; readOnly: boolean; onSaveState: (saved: boolean) => void }) {
   const document = useQuery(documentQuery(page.id))
   if (document.isPending) return <RouteSkeleton />
   if (document.isError) return <LoadFailure retry={() => void document.refetch()} />
-  return <Suspense fallback={<RouteSkeleton />}><Editor record={document.data} pages={pages} readOnly={readOnly} /></Suspense>
+  return <Suspense fallback={<RouteSkeleton />}><Editor record={document.data} pages={pages} readOnly={readOnly} onSaveState={onSaveState} /></Suspense>
 }
 
 function DocumentDialog({ dialog, pages, projects, onClose, onSave }: {

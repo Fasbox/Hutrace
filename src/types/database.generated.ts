@@ -438,7 +438,10 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            project_file_collection: {
+              Row: { attachment_id: string | null; project_id: string | null }
+              Relationships: []
+            }
           }
           Functions: {
             "attachment_usage":

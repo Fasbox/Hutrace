@@ -3,15 +3,15 @@ import { SuggestionMenu, SyntaxHighlightingExtension } from '@blocknote/core/ext
 import { es } from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
 import { getDefaultReactSlashMenuItems, SuggestionMenuController, useCreateBlockNote } from '@blocknote/react'
-import { useQueryClient } from '@tanstack/react-query'
-import { Info, Link2, Plus, Redo2, Undo2 } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Info, Link2, Paperclip, Plus, Redo2, Undo2 } from 'lucide-react'
 import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Empty, Field, FormDialog, Select } from '@/features/workspace/components'
-import { getAttachment, readFile, uploadAttachment } from '@/features/files/files-repository'
+import { Empty, Field, FormDialog, LoadFailure, Select } from '@/features/workspace/components'
+import { filesQuery, getAttachment, readFile, uploadAttachment } from '@/features/files/files-repository'
 import { useTheme } from '@/features/settings/theme-context'
-import { attachmentId } from '@/lib/storage/file-rules'
+import { attachmentId, fileReference, isPreviewImage } from '@/lib/storage/file-rules'
 import type { Json } from '@/types/database.generated'
 import { getDocument, saveRevision, type DocumentEntry, type DocumentRecord } from './documents-repository'
 import { schema, toEditorBlocks } from './editor-schema'
@@ -63,16 +63,20 @@ function subscribeTheme(listener: () => void) {
   return () => query.removeEventListener('change', listener)
 }
 
-export default function DocumentEditor(props: { record: DocumentRecord; pages: DocumentEntry[]; readOnly: boolean }) {
+type EditorProps = { record: DocumentRecord; pages: DocumentEntry[]; readOnly: boolean; onSaveState: (saved: boolean) => void }
+
+export default function DocumentEditor(props: EditorProps) {
   return props.record.schema_version === 1 ? <EditorBoundary><Editor {...props} /></EditorBoundary> :
     <Empty title="Este documento se creó con una versión más reciente de Hutrace." />
 }
 
-function Editor({ record, pages, readOnly }: { record: DocumentRecord; pages: DocumentEntry[]; readOnly: boolean }) {
+function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
   const cache = useQueryClient()
   const { theme } = useTheme()
   const prefersDark = useSyncExternalStore(subscribeTheme, systemDark)
   const [linking, setLinking] = useState(false)
+  const [attaching, setAttaching] = useState(false)
+  const files = useQuery({ ...filesQuery, enabled: attaching })
   const [checking, setChecking] = useState(false)
   const [latest, setLatest] = useState<DocumentRecord>()
   const [outline, setOutline] = useState<{ id: string; text: string; level: number }[]>([])
@@ -82,6 +86,7 @@ function Editor({ record, pages, readOnly }: { record: DocumentRecord; pages: Do
     async (revision, content) => {
       const current = await saveRevision(record.id, revision, content)
       cache.setQueryData<DocumentRecord>(['document', record.id], (entry) => entry && entry.revision < current ? { ...entry, revision: current, content: content as NonNullable<Json> } : entry)
+      void cache.invalidateQueries({ queryKey: ['project-files'] })
       return current
     },
   ))
@@ -97,7 +102,7 @@ function Editor({ record, pages, readOnly }: { record: DocumentRecord; pages: Do
     uploadFile: async (file) => {
       try {
         const attachment = await uploadAttachment(file, { project: record.project_id ?? undefined, signal: resources.requests.signal })
-        return 'hutrace-file:' + attachment.id
+        return fileReference(attachment.id)
       } catch (error) {
         if (!resources.requests.signal.aborted) toast.error(error instanceof Error ? error.message : 'No pudimos adjuntar el archivo.')
         throw error
@@ -133,6 +138,8 @@ function Editor({ record, pages, readOnly }: { record: DocumentRecord; pages: Do
       resources.close()
     }
   }, [resources, save])
+
+  useEffect(() => { onSaveState(status === 'saved') }, [onSaveState, status])
 
   function currentOutline() {
     const items: typeof outline = []
@@ -172,6 +179,7 @@ function Editor({ record, pages, readOnly }: { record: DocumentRecord; pages: Do
             editor.getExtension(SuggestionMenu)?.openSuggestionMenu('/', { ignoreQueryLength: true })
           }}><Plus className="size-4" />Insertar bloque</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => setLinking(true)}><Link2 className="size-4" />Enlazar documento</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setAttaching(true)}><Paperclip className="size-4" />Adjuntar de la biblioteca</Button>
           <Button type="button" variant="ghost" size="icon" aria-label="Deshacer" onClick={() => { editor.undo(); editor.focus() }}><Undo2 className="size-4" /></Button>
           <Button type="button" variant="ghost" size="icon" aria-label="Rehacer" onClick={() => { editor.redo(); editor.focus() }}><Redo2 className="size-4" /></Button>
         </div>}
@@ -233,6 +241,23 @@ function Editor({ record, pages, readOnly }: { record: DocumentRecord; pages: Do
         <Field label="Documento"><Select name="page" required><option value="">Seleccionar</option>
           {pages.filter((page) => page.id !== record.id && !page.deleted_at).map((page) => <option key={page.id} value={page.id}>{page.title}</option>)}
         </Select></Field>
+      </FormDialog>}
+      {attaching && <FormDialog title="Adjuntar de la biblioteca" onClose={() => setAttaching(false)} onSave={(form) => {
+        const fileId = new FormData(form).get('file')
+        const file = files.data?.find((item) => item.id === fileId && !item.deleted_at && item.upload_status === 'ready')
+        if (!file) throw new Error('Selecciona un archivo disponible.')
+        const at = editor.getTextCursorPosition().block
+        editor.insertBlocks([{ type: isPreviewImage(file.mime_type) ? 'image' : 'file', props: {
+          url: fileReference(file.id), name: file.display_name,
+        } }], at, 'after')
+        return Promise.resolve()
+      }}>
+        {files.isError ? <LoadFailure retry={() => void files.refetch()} /> : <Field label="Archivo">
+          <Select name="file" required disabled={files.isPending}>
+            <option value="">{files.isPending ? 'Cargando archivos…' : 'Seleccionar archivo'}</option>
+            {files.data?.filter((item) => !item.deleted_at && item.upload_status === 'ready').map((item) => <option key={item.id} value={item.id}>{item.display_name}</option>)}
+          </Select>
+        </Field>}
       </FormDialog>}
     </div>
   )

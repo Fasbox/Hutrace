@@ -3,19 +3,14 @@ import { Download, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { isPreviewImage } from '@/lib/storage/file-rules'
 import { downloadFile, readFile, type Attachment } from './files-repository'
 
 const PdfPreview = lazy(() => import('./pdf-preview'))
-const imageTypes = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
-
-export function canPreview(mime: string) {
-  return imageTypes.has(mime) || mime === 'application/pdf'
-}
-
 export function FilePreview({ file, onClose }: { file: Attachment; onClose: () => void }) {
   const [asset, setAsset] = useState<{ blob: Blob; url?: string }>()
   const [failed, setFailed] = useState(false)
-  const isImage = imageTypes.has(file.mime_type)
+  const isImage = isPreviewImage(file.mime_type)
 
   useEffect(() => {
     const controller = new AbortController()

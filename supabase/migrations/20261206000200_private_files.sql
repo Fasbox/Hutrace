@@ -20,6 +20,21 @@ create policy project_attachments_owner_select on public.project_attachments for
 insert into public.project_attachments (project_id, attachment_id, user_id)
 select project_id, id, user_id from public.attachments where project_id is not null;
 
+create view public.project_file_collection with (security_invoker = true) as
+  select project_id, attachment_id from public.project_attachments
+  union
+  select task.project_id, link.attachment_id
+  from public.task_attachments link
+  join public.tasks task on task.id = link.task_id and task.user_id = link.user_id
+  where task.project_id is not null and task.deleted_at is null
+  union
+  select document.project_id, link.attachment_id
+  from public.document_attachments link
+  join public.documents document on document.id = link.document_id and document.user_id = link.user_id
+  where document.project_id is not null and document.deleted_at is null;
+revoke all on public.project_file_collection from public, anon, authenticated;
+grant select on public.project_file_collection to authenticated;
+
 revoke insert, update on public.attachments from authenticated;
 grant update (display_name, virtual_folder, deleted_at) on public.attachments to authenticated;
 

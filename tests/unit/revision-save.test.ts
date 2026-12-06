@@ -8,7 +8,7 @@ describe('Autoguardado de documentos', () => {
   afterEach(() => { vi.useRealTimers() })
 
   it('agrupa ediciones y encadena cada guardado con la revisión anterior', async () => {
-    let release = (_: number) => {}
+    let release: (revision: number) => void = () => { throw new Error('Guardado no iniciado') }
     const first = new Promise<number>((resolve) => { release = resolve })
     const send = vi.fn().mockReturnValueOnce(first).mockResolvedValueOnce(3)
     const save = new RevisionSave(key, 1, [], send)

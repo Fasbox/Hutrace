@@ -15,7 +15,7 @@ export const filesQuery = queryOptions({
 
 export const projectFilesQuery = queryOptions({
   queryKey: ['project-files'],
-  queryFn: ({ signal }) => allRows((from, to) => db().from('project_attachments').select('project_id,attachment_id').order('project_id').order('attachment_id').range(from, to).abortSignal(signal)),
+  queryFn: ({ signal }) => allRows((from, to) => db().from('project_file_collection').select('project_id,attachment_id').order('project_id').order('attachment_id').range(from, to).abortSignal(signal)),
 })
 
 export const storageUsageQuery = queryOptions({

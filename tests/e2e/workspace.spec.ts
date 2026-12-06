@@ -1,11 +1,16 @@
+/// <reference types="node" />
+
 import { expect, test } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
+import { Buffer } from 'node:buffer'
+import { env } from 'node:process'
+import type { Database } from '../../src/types/database.generated'
 
 test('edita páginas y administra archivos privados en el workspace', async ({ page, request }, info) => {
-  const origin = process.env.VITE_SUPABASE_URL!
-  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY!
-  const supabase = createClient(origin, key, { auth: { persistSession: false, autoRefreshToken: false } })
-  const login = await supabase.auth.signInWithPassword({ email: process.env.HUTRACE_TEST_EMAIL!, password: process.env.HUTRACE_TEST_PASSWORD! })
+  const origin = env.VITE_SUPABASE_URL!
+  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY!
+  const supabase = createClient<Database>(origin, key, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
   if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
   await page.addInitScript((session) => {
     localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
@@ -31,6 +36,17 @@ test('edita páginas y administra archivos privados en el workspace', async ({ p
   await page.reload()
   await expect(page.getByLabel('Contenido del documento')).toContainText('Anota')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport?.width ?? 1600)
+  await editor.click()
+  await editor.evaluate((root) => {
+    const bytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jcIoAAAAASUVORK5CYII='), (char) => char.charCodeAt(0))
+    const clipboard = new DataTransfer()
+    clipboard.items.add(new File([bytes], 'captura.png', { type: 'image/png' }))
+    root.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true, cancelable: true }))
+  })
+  await expect(editor.locator('img[src^="blob:"]')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: /^Guardado$/ })).toBeVisible()
+  await page.reload()
+  await expect(editor.locator('img[src^="blob:"]')).toBeVisible()
   await page.getByRole('button', { name: 'Nueva subpágina' }).click()
   await page.getByLabel('Título').fill('Subpágina ' + suffix)
   await page.getByRole('button', { name: 'Guardar', exact: true }).click()
@@ -43,10 +59,11 @@ test('edita páginas y administra archivos privados en el workspace', async ({ p
   await page.getByLabel('Seleccionar archivos').setInputFiles(payload)
   await expect(page.getByRole('listitem').filter({ hasText: name })).toBeVisible()
   await page.getByLabel('Seleccionar archivos').setInputFiles(payload)
+  await expect(page.getByText('Archivo disponible.', { exact: true })).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: name })).toHaveCount(1)
   const { data } = await supabase.from('attachments').select('storage_path').eq('display_name', name).single()
   if (!data) throw new Error('No se encontró el archivo subido.')
-  const blocked = await request.get(origin + '/storage/v1/object/public/private-files/' + String(data.storage_path), { headers: { apikey: key } })
+  const blocked = await request.get(origin + '/storage/v1/object/public/private-files/' + data.storage_path, { headers: { apikey: key } })
   expect(blocked.ok()).toBe(false)
   const downloading = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Descargar ' + name }).click()

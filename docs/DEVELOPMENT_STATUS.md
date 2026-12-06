@@ -36,4 +36,11 @@ La persona propietaria confirmó que pudo entrar desde su navegador.
 - La migración `20261205000200` añade etiquetas de proyecto y operaciones atómicas para ordenar, mover, duplicar y retirar tareas. Mover una tarea conserva las subtareas y los enlaces existentes. Duplicar crea una tarea pendiente, copia el checklist sin marcar y copia las etiquetas.
 - La instalación de dnd-kit y react-markdown conservó cero alertas en la auditoría de npm. Las dependencias nuevas declaran licencia MIT.
 - El borrador de Fase 1 pasó los trabajos `web` y `database` en GitHub Actions. La base aislada aplicó ambas migraciones, ejecutó 35 comprobaciones pgTAP y generó los tipos incorporados al cliente. En local pasaron lint, typecheck, compilación, 7 pruebas de Vitest y 6 casos de Playwright.
-- El entorno alojado sigue en Fase 0 hasta aplicar la nueva migración y desplegar esta versión. Fases 2–4 quedan para entregas posteriores.
+- El entorno alojado sigue en Fase 0. La versión de Fase 1 quedó en revisión en el [PR #1](https://github.com/Fasbox/Hutrace/pull/1).
+
+## Fase 2 en validación
+
+- Documentos globales y por proyecto con árboles de páginas, menú de bloques, tablas, avisos, desplegables, código resaltado, índice por encabezados y enlaces internos.
+- Autoguardado por revisión con guardado tras una pausa de 1,5 segundos, borradores por usuario y documento, reintento y resolución explícita de conflictos.
+- Biblioteca de archivos por proyecto y global, carga directa, consumo, carpetas virtuales, búsqueda por nombre y carpeta, descargas, vistas previas de imágenes y PDF, papelera y restauración. Los documentos y las tareas pueden reutilizar archivos existentes.
+- El [PR #2](https://github.com/Fasbox/Hutrace/pull/2) se basa en la Fase 1. Las migraciones y la versión alojada se revisarán antes de publicar.

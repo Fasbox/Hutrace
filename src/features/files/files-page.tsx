@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/button'
 import { RouteSkeleton } from '@/components/shared/route-skeleton'
 import { Empty, Field, FormDialog, Input, LoadFailure, PageHeader, Select } from '@/features/workspace/components'
 import { useChange } from '@/features/workspace/use-change'
-import { formatBytes, STORAGE_BUDGET } from '@/lib/storage/file-rules'
+import { canPreview, formatBytes, STORAGE_BUDGET } from '@/lib/storage/file-rules'
 import { changeFile, discardUpload, downloadFile, filesQuery, projectFilesQuery, recoverUpload, storageUsageQuery, type Attachment } from './files-repository'
-import { canPreview, FilePreview } from './file-preview'
+import { FilePreview } from './file-preview'
 import { UploadControl } from './upload-control'
 
 const views = { active: 'Biblioteca', trash: 'Papelera', uploads: 'Cargas pendientes' } as const

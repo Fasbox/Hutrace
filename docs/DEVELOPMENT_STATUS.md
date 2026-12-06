@@ -21,11 +21,11 @@
 - `npm audit`: 0 vulnerabilidades durante la instalación.
 - `db:start` y `db:types` requieren un runtime de contenedores. El CLI no encuentra Docker ni Podman. `db:test` intentó conectarse a `127.0.0.1:54322` y no pudo iniciar las pruebas.
 - El primer push a GitHub (`21643cf`) pasó los trabajos `web` y `database`. CI aplicó la migración en un Supabase temporal, pasó pgTAP y publicó el artefacto `database-types`.
-- Supabase Auth alojado respondió con la clave publicable. Google todavía está desactivado en el proyecto alojado.
+- En `https://hutrace.pages.dev/login`, el botón de Google inicia OAuth con PKCE y abre la pantalla de acceso de Google. Pages sirve `/auth/callback` con HTTP 200.
 - El cliente usa `src/types/database.generated.ts` generado por GitHub Actions a partir de las migraciones.
+- La migración `20261205000100` quedó aplicada y registrada en Supabase alojado. Se confirmó RLS en `public.projects` y `storage.objects`, y el bucket `private-files` está marcado como privado con un límite de 20 MiB por archivo.
 
 ## Bloqueos
 
-- Falta aplicar la migración al proyecto alojado con una sesión autorizada de Supabase.
-- Falta publicar la interfaz en Cloudflare Pages y comprobar OAuth con la cuenta propietaria.
+- Falta el primer inicio de sesión de la cuenta propietaria en Hutrace. Después hay que autorizar su UUID, cerrar nuevos registros y verificar el regreso desde Google y el acceso al workspace.
 - Fases 1–4 no iniciadas; sus rutas declaran el estado y no ofrecen acciones falsas.

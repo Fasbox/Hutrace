@@ -18,6 +18,8 @@ values
 insert into private.authorized_owners (user_id) values ('11111111-1111-4111-8111-111111111111');
 insert into public.clients (id, user_id, name) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '11111111-1111-4111-8111-111111111111', 'Cliente privado');
 insert into public.clients (id, user_id, name) values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '22222222-2222-4222-8222-222222222222', 'Cliente de prueba');
+insert into public.attachments (id, user_id, storage_path, original_name, display_name, mime_type, size_bytes, upload_status)
+values ('ffffffff-ffff-4fff-8fff-ffffffffffff', '11111111-1111-4111-8111-111111111111', 'users/11111111-1111-4111-8111-111111111111/ffffffff-ffff-4fff-8fff-ffffffffffff', 'prueba.txt', 'prueba.txt', 'text/plain', 10, 'ready');
 insert into storage.objects (bucket_id, name, owner_id) values ('private-files', 'users/11111111-1111-4111-8111-111111111111/ffffffff-ffff-4fff-8fff-ffffffffffff', '11111111-1111-4111-8111-111111111111');
 
 set local role authenticated;

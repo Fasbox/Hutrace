@@ -5,12 +5,6 @@ export type Database = {
 
   "public": {
           Tables: {
-            project_tags: {
-              Row: { project_id: string; tag_id: string; user_id: string }
-              Insert: { project_id: string; tag_id: string; user_id?: string }
-              Update: { project_id?: string; tag_id?: string; user_id?: string }
-              Relationships: []
-            }
             "activity_logs": {
                   Row: {
                     "action": string,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"metadata": NonNullable<Json>,"project_id": string | null,"summary": string,"user_id": string
@@ -217,6 +211,32 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"project_tags": {
+                  Row: {
+                    "project_id": string,"tag_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "project_id": string,"tag_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "project_id"?: string,"tag_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_tags_project_id_user_id_fkey"
+      columns: ["project_id","user_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "project_tags_tag_id_user_id_fkey"
+      columns: ["tag_id","user_id"]
+isOneToOne: false
+      referencedRelation: "tags"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"projects": {
                   Row: {
                     "archived_at": string | null,"client_id": string | null,"color": string | null,"completed_at": string | null,"created_at": string,"deleted_at": string | null,"deliverables": string | null,"description": string | null,"estimated_end_date": string | null,"icon": string | null,"id": string,"is_favorite": boolean,"name": string,"objectives": string | null,"position": number,"priority": string,"scope": string | null,"start_date": string | null,"status": string,"updated_at": string,"user_id": string
@@ -395,17 +415,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            place_task: {
-              Args: { task_key: string; next_status: string; anchor_key?: string; project_key?: string; details?: Json }
-              Returns: undefined
-            }
-            duplicate_task: { Args: { task_key: string }; Returns: string }
-            trash_task: { Args: { task_key: string }; Returns: undefined }
-            "extract_document_plain_text":
+            "duplicate_task":
+{ Args: { "task_key": string }; Returns: string
+                           },
+"extract_document_plain_text":
 { Args: { "source": Json }; Returns: string
                            },
 "is_authorized_owner":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"place_task":
+{ Args: { "anchor_key"?: string,"details"?: Json,"next_status": string,"project_key"?: string,"task_key": string }; Returns: undefined
                            },
 "save_document_revision":
 { Args: { "document_id": string,"expected_revision": number,"next_content": Json,"next_schema_version"?: number }; Returns: {
@@ -431,7 +451,10 @@ isOneToOne: false
         to: "documents"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"trash_task":
+{ Args: { "task_key": string }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never

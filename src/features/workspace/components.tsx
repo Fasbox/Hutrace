@@ -80,16 +80,16 @@ export function Badge({ children, tone = 'default' }: { children: ReactNode; ton
   )
 }
 
-export function FormDialog({ title, onClose, onSave, children, details, actions, side = false }: {
+export function FormDialog({ title, onClose, onSave, children, details, actions, side = false, readOnly = false }: {
   title: string; onClose: () => void; onSave: (form: HTMLFormElement) => Promise<void>
-  children: ReactNode; details?: ReactNode; actions?: ReactNode; side?: boolean
+  children: ReactNode; details?: ReactNode; actions?: ReactNode; side?: boolean; readOnly?: boolean
 }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (saving) return
+    if (saving || readOnly) return
     setError('')
     setSaving(true)
     try {
@@ -117,12 +117,12 @@ export function FormDialog({ title, onClose, onSave, children, details, actions,
             <Dialog.Close asChild><Button type="button" variant="ghost" size="icon" aria-label="Cerrar" disabled={saving}><X className="size-4" /></Button></Dialog.Close>
           </div>
           <form onSubmit={(event) => void submit(event)} className="grid gap-4 px-5 py-5">
-            {children}
+            <fieldset disabled={readOnly || saving} className="grid min-w-0 gap-4">{children}</fieldset>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            {!readOnly && <div className="flex flex-wrap items-center justify-end gap-2">
               {actions}
               <Button type="submit" disabled={saving}>{saving && <LoaderCircle className="size-4 animate-spin" />}Guardar</Button>
-            </div>
+            </div>}
           </form>
           {details}
         </Dialog.Content>

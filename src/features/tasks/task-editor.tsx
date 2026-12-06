@@ -65,9 +65,9 @@ export function TaskEditor({ task, parent, project, projects, tasks, onClose, on
     <FormDialog
       title={task ? 'Editar tarea' : parent ? 'Nueva subtarea' : 'Nueva tarea'}
       side
+      readOnly={!canEdit}
       onClose={() => { if (nextTask.current) onOpen(nextTask.current); else onClose() }}
       onSave={async (form) => {
-        if (!canEdit) throw new Error('Restaura el proyecto para editar sus tareas.')
         const formData = readForm(taskForm, form)
         const saved = await change.run(() => saveTask(formData, task, parent), ['tasks'])
         if (!task && typeof saved === 'string') nextTask.current = saved
@@ -106,6 +106,7 @@ export function TaskEditor({ task, parent, project, projects, tasks, onClose, on
         </>
       )}
     >
+      {!canEdit && <p className="text-sm text-muted-foreground">Restaura el proyecto para editar sus tareas.</p>}
       {parent && <p className="break-all text-sm text-muted-foreground">Subtarea de {parent.title}</p>}
       {task?.parent_id && <button type="button" className="text-left text-sm text-primary hover:underline" onClick={() => { if (task.parent_id) onOpen(task.parent_id) }}>Abrir tarea principal</button>}
       <Field label="Título"><Input name="title" maxLength={500} required defaultValue={task?.title} /></Field>

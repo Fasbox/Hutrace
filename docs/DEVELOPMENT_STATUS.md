@@ -1,6 +1,6 @@
 # Estado de desarrollo
 
-Última actualización: 2026-12-05 (America/Bogota).
+Última actualización: 2026-12-06 (America/Bogota).
 
 ## Fase 0 implementada en código
 
@@ -35,4 +35,5 @@ La persona propietaria confirmó que pudo entrar desde su navegador.
 - Tareas por proyecto o globales, subtareas, checklist, etiquetas, descripción con vista previa, prioridades, filtros, lista, tabla, Kanban y calendario de vencimientos.
 - La migración `20261205000200` añade etiquetas de proyecto y operaciones atómicas para ordenar, mover, duplicar y retirar tareas. Mover una tarea conserva las subtareas y los enlaces existentes. Duplicar crea una tarea pendiente, copia el checklist sin marcar y copia las etiquetas.
 - La instalación de dnd-kit y react-markdown conservó cero alertas en la auditoría de npm. Las dependencias nuevas declaran licencia MIT.
+- El borrador de Fase 1 pasó los trabajos `web` y `database` en GitHub Actions. La base aislada aplicó ambas migraciones, ejecutó 35 comprobaciones pgTAP y generó los tipos incorporados al cliente. En local pasaron lint, typecheck, compilación, 7 pruebas de Vitest y 6 casos de Playwright.
 - El entorno alojado sigue en Fase 0 hasta aplicar la nueva migración y desplegar esta versión. Fases 2–4 quedan para entregas posteriores.

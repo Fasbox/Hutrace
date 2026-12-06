@@ -44,7 +44,7 @@ export default function ClientsPage() {
                 <button type="button" className="break-all text-left font-medium hover:underline" onClick={() => setEditing(client)}>{client.name}</button>
                 <p className="break-all text-sm text-muted-foreground">{[client.contact_name, client.email].filter(Boolean).join(' · ')}</p>
               </div>
-              <Badge>{projects.data?.filter((project) => project.client_id === client.id && !project.deleted_at).length ?? 0} proyectos</Badge>
+              {projects.isSuccess && <Badge>{projects.data.filter((project) => project.client_id === client.id && !project.deleted_at).length} proyectos</Badge>}
               <Button type="button" variant="ghost" size="icon" aria-label={`Editar ${client.name}`} onClick={() => setEditing(client)}><Pencil className="size-4" /></Button>
               <Button type="button" variant="ghost" size="icon" disabled={update.busy} aria-label={archive ? `Restaurar ${client.name}` : `Archivar ${client.name}`} onClick={() => update.act(() => archiveClient(client.id, !archive), ['clients'])}>
                 {archive ? <RotateCcw className="size-4" /> : <Archive className="size-4" />}

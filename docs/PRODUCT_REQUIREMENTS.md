@@ -1,6 +1,6 @@
 # Requisitos del producto
 
-ProjectHub es una aplicación privada, en español y para un solo propietario, orientada exclusivamente a proyectos freelance. Centralizará clientes, proyectos, tareas, documentos, notas, archivos, bitácora, recursos, eventos, búsqueda, papelera y respaldo.
+Hutrace es una aplicación privada, en español y para un solo propietario, orientada exclusivamente a proyectos freelance. Centralizará clientes, proyectos, tareas, documentos, notas, archivos, bitácora, recursos, eventos, búsqueda, papelera y respaldo.
 
 ## Principios invariables
 

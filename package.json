@@ -1,5 +1,5 @@
 {
-  "name": "projecthub",
+  "name": "hutrace",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -20,6 +20,9 @@
     "quality": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^7.0.12",
     "@radix-ui/react-avatar": "^1.3.2",
     "@radix-ui/react-dialog": "^1.3.2",
@@ -36,6 +39,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.7",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",

@@ -26,7 +26,13 @@
 - La migración `20261205000100` quedó aplicada y registrada en Supabase alojado. Se confirmó RLS en `public.projects` y `storage.objects`, y el bucket `private-files` está marcado como privado con un límite de 20 MiB por archivo.
 - La identidad de Google confirmada del propietario quedó aprovisionada. Supabase creó su perfil y preferencias. Se verificó que Google sigue habilitado y que los nuevos registros están desactivados.
 
-## Bloqueos
+La persona propietaria confirmó que pudo entrar desde su navegador.
 
-- Falta verificar desde el navegador del propietario que su cuenta entra al workspace y conserva el acceso al recargar.
-- Fases 1–4 no iniciadas; sus rutas declaran el estado y no ofrecen acciones falsas.
+## Fase 1 en validación
+
+- Hutrace es la marca de la interfaz. Inicio muestra las tareas con vencimientos hasta hoy y los proyectos en curso.
+- Clientes con contacto, notas, proyectos asociados y archivo. Proyectos con cliente, alcance, entregables, favoritos, archivo, recuperación y progreso.
+- Tareas por proyecto o globales, subtareas, checklist, etiquetas, descripción con vista previa, prioridades, filtros, lista, tabla, Kanban y calendario de vencimientos.
+- La migración `20261205000200` añade etiquetas de proyecto y operaciones atómicas para ordenar, mover, duplicar y retirar tareas. Mover una tarea conserva las subtareas y los enlaces existentes. Duplicar crea una tarea pendiente, copia el checklist sin marcar y copia las etiquetas.
+- La instalación de dnd-kit y react-markdown conservó cero alertas en la auditoría de npm. Las dependencias nuevas declaran licencia MIT.
+- El entorno alojado sigue en Fase 0 hasta aplicar la nueva migración y desplegar esta versión. Fases 2–4 quedan para entregas posteriores.

@@ -5,6 +5,12 @@ export type Database = {
 
   "public": {
           Tables: {
+            project_tags: {
+              Row: { project_id: string; tag_id: string; user_id: string }
+              Insert: { project_id: string; tag_id: string; user_id?: string }
+              Update: { project_id?: string; tag_id?: string; user_id?: string }
+              Relationships: []
+            }
             "activity_logs": {
                   Row: {
                     "action": string,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"metadata": NonNullable<Json>,"project_id": string | null,"summary": string,"user_id": string
@@ -389,6 +395,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
+            place_task: {
+              Args: { task_key: string; next_status: string; anchor_key?: string; project_key?: string; details?: Json }
+              Returns: undefined
+            }
+            duplicate_task: { Args: { task_key: string }; Returns: string }
+            trash_task: { Args: { task_key: string }; Returns: undefined }
             "extract_document_plain_text":
 { Args: { "source": Json }; Returns: string
                            },

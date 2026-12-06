@@ -16,7 +16,7 @@ RLS es la frontera de datos; las rutas React no la sustituyen. `anon` no recibe 
    ```
 
 6. Desactiva **Allow new users to sign up** y comprueba que tu usuario sigue en **Authentication → Users**.
-7. Cierra sesión en ProjectHub y entra otra vez con la misma cuenta. Prueba también en una ventana privada.
+7. Cierra sesión en Hutrace y entra otra vez con la misma cuenta. Prueba también en una ventana privada.
 
 El índice singleton impide un segundo propietario. Nunca autorices por correo desde React ni expongas `service_role`.
 

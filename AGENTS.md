@@ -2,7 +2,7 @@
 
 ## Alcance actual
 
-ProjectHub se desarrolla por fases. Lee `docs/DEVELOPMENT_STATUS.md` antes de cambiar código y no avances de fase sin autorización. Nunca presentes mocks, rutas vacías o botones inoperantes como funcionalidad terminada.
+Hutrace se desarrolla por fases. Lee `docs/DEVELOPMENT_STATUS.md` antes de cambiar código y no avances de fase sin autorización. Nunca presentes mocks, rutas vacías o botones inoperantes como funcionalidad terminada.
 
 ## Reglas técnicas
 

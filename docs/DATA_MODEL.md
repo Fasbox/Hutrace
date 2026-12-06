@@ -12,4 +12,4 @@ La fuente es `supabase/migrations/20261205000100_initial_foundation.sql`.
 
 Todos los identificadores son UUID; PostgreSQL genera timestamps. Entidades recuperables usan `deleted_at`; proyectos/clientes añaden `archived_at`. No hay cascadas físicas de negocio. Fechas sin hora son `date`; instantes, `timestamptz`.
 
-El progreso futuro contará tareas principales no eliminadas ni canceladas; no contará subtareas por separado.
+El avance cuenta tareas principales no eliminadas ni canceladas. Las subtareas no se cuentan aparte. La migración `20261205000200` añade `project_tags` y operaciones para mover y ordenar tareas, duplicar una tarea con su checklist y etiquetas, y retirar una rama de tareas mediante eliminación lógica.

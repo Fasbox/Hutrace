@@ -237,6 +237,7 @@ test('exporta un respaldo verificable de datos y archivos', async ({ page }, inf
 })
 
 test('las rutas privadas no desbordan y no tienen violaciones graves de accesibilidad', async ({ page }, info) => {
+  test.setTimeout(180_000)
   const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
   const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
   if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')

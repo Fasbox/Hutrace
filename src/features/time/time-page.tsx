@@ -95,11 +95,11 @@ function TimerCard({ running, now, projects, tasks, fixedProject, names, busy, o
   const selected = fixedProject ?? project
   if (running) {
     return <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/40 bg-card p-4" role="group" aria-label="Temporizador en curso">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-40 flex-1">
         <p className="text-2xl font-semibold tabular-nums" role="timer" aria-live="off">{formatDuration(entrySeconds(running, now), true)}</p>
         <p className="truncate text-sm text-muted-foreground">{names.projects.get(running.project_id) ?? 'Proyecto'}{running.task_id ? ' · ' + (names.tasks.get(running.task_id) ?? '') : ''}{running.description ? ' · ' + running.description : ''}</p>
       </div>
-      <Button onClick={onStop} disabled={busy}><Square className="size-4" />Detener</Button>
+      <Button className="shrink-0" onClick={onStop} disabled={busy}><Square className="size-4" />Detener</Button>
     </div>
   }
   if (!projects.length) return <Empty title="Crea un proyecto activo para registrar tiempo" />

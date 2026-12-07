@@ -276,6 +276,7 @@ test('registra tiempo con temporizador y entrada manual', async ({ page }, info)
   if (!project.data) throw new Error('No se pudo crear el proyecto de prueba.')
   await supabase.from('tasks').insert({ project_id: project.data.id, title: 'Tarea cronometrada ' + suffix })
 
+  await supabase.rpc('stop_timer')
   await page.goto('/tiempo')
   await page.getByLabel('Proyecto').first().selectOption({ label: name })
   await page.getByLabel('Tarea').selectOption({ label: 'Tarea cronometrada ' + suffix })
@@ -342,7 +343,7 @@ test('registra ingresos, gastos y tarifa y calcula el resultado', async ({ page 
   expect((await supabase.from('time_entries').insert({ project_id: project.data.id, started_at: started, ended_at: new Date(Date.now() - 3600_000).toISOString() })).error).toBeNull()
 
   await page.goto('/proyectos/' + project.data.id + '?panel=finanzas')
-  await page.getByLabel('Tarifa por hora').fill('50000')
+  await page.getByRole('textbox', { name: 'Tarifa por hora' }).fill('50000')
   await page.getByRole('button', { name: 'Guardar tarifa' }).click()
   await expect.poll(async () => (await supabase.from('project_rates').select('hourly_rate_minor').eq('project_id', project.data.id).single()).data?.hourly_rate_minor).toBe(5000000)
 

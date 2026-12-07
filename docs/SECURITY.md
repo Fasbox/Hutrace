@@ -18,6 +18,6 @@ RLS protege los datos mediante el propietario autenticado. Los permisos limitan 
 6. Desactiva **Allow new users to sign up** y comprueba que tu usuario sigue en **Authentication → Users**.
 7. Cierra sesión en Hutrace y entra otra vez con la misma cuenta. Prueba también en una ventana privada.
 
-El índice singleton impide un segundo propietario. Nunca autorices por correo desde React ni expongas `service_role`.
+Desde la migración `20261207000700` se admiten varios propietarios: repite el `insert` con el UUID de cada cuenta que quieras autorizar. Cada propietario solo ve sus propios datos. Nunca autorices por correo desde React ni expongas `service_role`.
 
 El cliente usa PKCE y borra al cerrar sesión los borradores guardados en ese navegador. Cada borrador se identifica con el propietario y el documento. El autoguardado aplica el contenido si coincide la revisión esperada y actualiza sus vínculos a archivos en la misma transacción.

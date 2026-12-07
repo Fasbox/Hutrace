@@ -73,7 +73,7 @@ Implementado con migración, pruebas pgTAP y cliente:
 - Alertas de cabecera (solo cliente, prueba unitaria `alerts-model`).
 - Tareas recurrentes (`20261207000600`, pgTAP 010): al completar se crea la siguiente ocurrencia.
 
-Estado de verificación: lint, typecheck y 39 pruebas unitarias pasan en local. pgTAP 007–010 y e2e dependen de CI (sin Docker local); una falla de 009 (expectativa de código de error) se corrigió tras el run del commit `ec40429`. Resultado definitivo pendiente de confirmar en CI del último commit. Sin e2e propio para recurrencia ni alertas.
+Verificación real (commit `4000e78`, CI en verde): lint, typecheck, 39 pruebas unitarias, build, pgTAP 001–010 y e2e (incluye tiempo, versiones, finanzas y auditoría de accesibilidad en claro/oscuro, escritorio y móvil). Durante la validación se corrigieron: expectativa de 009, plan de 010, selectores ambiguos de e2e y un solape del cronómetro con el botón Detener en móvil. Sin e2e propio para recurrencia ni alertas. Las migraciones 20261207000100–0600 siguen sin aplicarse al Supabase alojado.
 
 ## Verificación real más reciente (commit `7f94763`)
 

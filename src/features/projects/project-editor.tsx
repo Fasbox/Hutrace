@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
+import { IconPicker } from './icon-picker'
 import { Field, FormDialog, Input, Options, Select, TextArea } from '@/features/workspace/components'
 import { priority, projectForm, projectStatus, readForm, type Project } from '@/features/workspace/model'
 import { clientsQuery, projectLinksQuery, saveProject } from '@/features/workspace/repository'
@@ -32,10 +33,8 @@ export function ProjectEditor({ project, onClose, onCreated }: {
             {clients.data?.filter((client) => !client.archived_at || client.id === project?.client_id).map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
           </Select>
         </Field>
-        <div className="grid grid-cols-2 gap-2">
-          <Field label="Color"><Input name="color" type="color" defaultValue={project?.color ?? '#315ecf'} /></Field>
-          <Field label="Icono"><Input name="icon" placeholder="Ej. ✦" maxLength={12} defaultValue={project?.icon ?? ''} /></Field>
-        </div>
+        <Field label="Color"><Input name="color" type="color" defaultValue={project?.color ?? '#315ecf'} /></Field>
+        <IconPicker className="sm:col-span-2" name="icon" defaultValue={project?.icon} />
         <Field label="Estado"><Select name="status" defaultValue={project?.status ?? 'planned'}><Options labels={projectStatus} /></Select></Field>
         <Field label="Prioridad"><Select name="priority" defaultValue={project?.priority ?? 'medium'}><Options labels={priority} /></Select></Field>
         <Field label="Fecha de inicio"><Input name="start_date" type="date" defaultValue={project?.start_date ?? ''} /></Field>

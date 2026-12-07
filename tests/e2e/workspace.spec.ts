@@ -150,3 +150,32 @@ test('registra bitácora, recursos, eventos y busca desde la paleta', async ({ p
   await page.getByRole('button', { name: new RegExp(projectName) }).click()
   await expect(page).toHaveURL(new RegExp(project))
 })
+
+test('restaura y elimina definitivamente desde la papelera', async ({ page }, info) => {
+  const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  await page.addInitScript((session) => {
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
+  }, login.data.session)
+
+  const suffix = info.project.name + '-' + String(info.retry)
+  const project = await supabase.from('projects').insert({ name: 'Papelera ' + suffix }).select('id').single()
+  if (!project.data) throw new Error('No se pudo crear el proyecto de prueba.')
+  const task = await supabase.from('tasks').insert({ project_id: project.data.id, title: 'Tarea borrada ' + suffix }).select('id').single()
+  const resource = await supabase.from('resources').insert({ project_id: project.data.id, name: 'Recurso borrado ' + suffix, url: 'https://example.com/' + suffix, category: 'reference' }).select('id').single()
+  if (!task.data || !resource.data) throw new Error('No se pudieron crear los datos de prueba.')
+  expect((await supabase.rpc('trash_task', { task_key: task.data.id })).error).toBeNull()
+  expect((await supabase.from('resources').update({ deleted_at: new Date().toISOString() }).eq('id', resource.data.id)).error).toBeNull()
+
+  await page.goto('/papelera')
+  await expect(page.getByText('Tarea borrada ' + suffix)).toBeVisible()
+  await page.getByRole('button', { name: 'Restaurar Tarea borrada ' + suffix }).click()
+  await expect(page.getByText('Tarea borrada ' + suffix)).toHaveCount(0)
+  await expect.poll(async () => (await supabase.from('tasks').select('deleted_at').eq('id', task.data.id).single()).data?.deleted_at).toBeNull()
+
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Eliminar definitivamente Recurso borrado ' + suffix }).click()
+  await expect(page.getByText('Recurso borrado ' + suffix)).toHaveCount(0)
+  await expect.poll(async () => (await supabase.from('resources').select('id').eq('id', resource.data.id)).data?.length).toBe(0)
+})

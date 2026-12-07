@@ -450,6 +450,8 @@ isOneToOne: false
           }
           Functions: {
             commitment_to_task: { Args: { entry_key: string }; Returns: string }
+            restore_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
+            purge_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
             convert_note: { Args: { note_key: string; project_key: string; make_task: boolean }; Returns: string }
             search_workspace: {
               Args: { phrase: string; kind_filter?: string; include_archived?: boolean }

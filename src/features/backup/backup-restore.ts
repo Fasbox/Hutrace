@@ -3,7 +3,7 @@ import { changeFile } from '@/features/files/files-repository'
 import { fileStorage } from '@/lib/storage/provider'
 import { getSupabaseClient } from '@/lib/supabase/client'
 import type { Json } from '@/types/database.generated'
-import { backupTables, backupVersion, sha256Hex, type Manifest } from './backup-format'
+import { backupTables, backupVersion, optionalBackupTables, sha256Hex, type Manifest } from './backup-format'
 
 type Archive = { manifest: Manifest; entries: Record<string, Uint8Array> }
 type Row = Record<string, unknown>
@@ -34,6 +34,10 @@ export async function restoreBackup(files: File[], progress: (message: string) =
   const tables: Record<string, Row[]> = {}
   for (const table of backupTables) {
     const raw = data[0].entries['data/' + table + '.json']
+    if (!raw && optionalBackupTables.includes(table)) {
+      tables[table] = []
+      continue
+    }
     if (!raw) throw new Error('Al respaldo le falta la tabla ' + table + '.')
     tables[table] = JSON.parse(strFromU8(raw)) as Row[]
   }

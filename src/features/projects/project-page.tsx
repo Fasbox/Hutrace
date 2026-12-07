@@ -16,7 +16,8 @@ const FilesWorkspace = lazy(() => import('@/features/files/files-page').then(({ 
 const JournalPanel = lazy(() => import('@/features/productivity/journal-panel'))
 const ResourcesPanel = lazy(() => import('@/features/productivity/resources-panel'))
 const CalendarWorkspace = lazy(() => import('@/features/productivity/calendar-page').then(({ CalendarWorkspace }) => ({ default: CalendarWorkspace })))
-const views = { resumen: 'Resumen', tareas: 'Tareas', documentos: 'Documentos', archivos: 'Archivos', bitacora: 'Bitácora', recursos: 'Recursos', calendario: 'Calendario' }
+const TimeWorkspace = lazy(() => import('@/features/time/time-page').then(({ TimeWorkspace }) => ({ default: TimeWorkspace })))
+const views = { resumen: 'Resumen', tareas: 'Tareas', documentos: 'Documentos', archivos: 'Archivos', bitacora: 'Bitácora', recursos: 'Recursos', calendario: 'Calendario', tiempo: 'Tiempo' }
 
 export default function ProjectPage() {
   const { projectId } = useParams()
@@ -71,6 +72,8 @@ export default function ProjectPage() {
           <Suspense fallback={<RouteSkeleton />}><ResourcesPanel key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
         ) : panel === 'calendario' ? (
           <Suspense fallback={<RouteSkeleton />}><CalendarWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
+        ) : panel === 'tiempo' ? (
+          <Suspense fallback={<RouteSkeleton />}><TimeWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
         ) : panel === 'archivos' ? (
           <Suspense fallback={<RouteSkeleton />}><FilesWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
         ) : (

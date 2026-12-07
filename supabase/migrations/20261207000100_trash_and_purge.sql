@@ -34,6 +34,16 @@ begin
       raise exception 'Restore the parent first' using errcode = '23514';
     end if;
     update public.events set deleted_at = null where id = item_key and user_id = owner_key and deleted_at is not null;
+  elsif kind = 'time' then
+    if exists (select 1 from public.time_entries t join public.projects p on p.id = t.project_id and p.user_id = t.user_id
+      where t.id = item_key and t.user_id = owner_key and p.deleted_at is not null) then
+      raise exception 'Restore the parent first' using errcode = '23514';
+    end if;
+    if exists (select 1 from public.time_entries t join public.tasks k on k.id = t.task_id and k.user_id = t.user_id
+      where t.id = item_key and t.user_id = owner_key and k.deleted_at is not null) then
+      raise exception 'Restore the parent first' using errcode = '23514';
+    end if;
+    update public.time_entries set deleted_at = null where id = item_key and user_id = owner_key and deleted_at is not null and ended_at is not null;
   elsif kind = 'journal' then
     if exists (select 1 from public.journal_entries j join public.projects p on p.id = j.project_id and p.user_id = j.user_id
       where j.id = item_key and j.user_id = owner_key and p.deleted_at is not null) then
@@ -76,6 +86,7 @@ begin
       delete from public.task_attachments where task_id = node and user_id = owner_key;
       delete from public.task_documents where task_id = node and user_id = owner_key;
       update public.journal_entries set task_id = null where task_id = node and user_id = owner_key;
+      update public.time_entries set task_id = null where task_id = node and user_id = owner_key;
       update public.journal_entries set converted_task_id = null where converted_task_id = node and user_id = owner_key;
       delete from public.tasks where id = node and user_id = owner_key;
     end loop;
@@ -103,11 +114,36 @@ begin
     if not exists (select 1 from public.projects where id = item_key and user_id = owner_key and deleted_at is not null) then
       raise exception 'Item unavailable' using errcode = '23503';
     end if;
+    if exists (select 1 from public.attachments where project_id = item_key and user_id = owner_key and upload_status in ('ready', 'uploading', 'orphaned')) then
+      raise exception 'Delete the project files first' using errcode = '23503';
+    end if;
+    set constraints tasks_parent_scope_fk, documents_parent_owner_fk deferred;
+    delete from public.time_entries where project_id = item_key and user_id = owner_key;
+    delete from public.journal_entries where project_id = item_key and user_id = owner_key;
+    delete from public.resources where project_id = item_key and user_id = owner_key;
+    delete from public.events where project_id = item_key and user_id = owner_key;
+    delete from public.checklist_items where user_id = owner_key and task_id in (select id from public.tasks where project_id = item_key and user_id = owner_key);
+    delete from public.task_tags where user_id = owner_key and task_id in (select id from public.tasks where project_id = item_key and user_id = owner_key);
+    delete from public.task_attachments where user_id = owner_key and task_id in (select id from public.tasks where project_id = item_key and user_id = owner_key);
+    delete from public.task_documents where user_id = owner_key and (
+      task_id in (select id from public.tasks where project_id = item_key and user_id = owner_key)
+      or document_id in (select id from public.documents where project_id = item_key and user_id = owner_key));
+    delete from public.document_tags where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
+    delete from public.document_attachments where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
+    delete from public.tasks where project_id = item_key and user_id = owner_key;
+    delete from public.documents where project_id = item_key and user_id = owner_key;
+    set constraints tasks_parent_scope_fk, documents_parent_owner_fk immediate;
     delete from public.project_tags where project_id = item_key and user_id = owner_key;
+    delete from public.project_attachments where project_id = item_key and user_id = owner_key;
+    delete from public.attachments where project_id = item_key and user_id = owner_key and upload_status in ('reserved', 'failed', 'cancelled');
     delete from public.activity_logs where project_id = item_key and user_id = owner_key;
     delete from public.projects where id = item_key and user_id = owner_key;
   elsif kind = 'client' then
     delete from public.clients where id = item_key and user_id = owner_key and deleted_at is not null;
+    get diagnostics changed = row_count;
+    if changed = 0 then raise exception 'Item unavailable' using errcode = '23503'; end if;
+  elsif kind = 'time' then
+    delete from public.time_entries where id = item_key and user_id = owner_key and deleted_at is not null;
     get diagnostics changed = row_count;
     if changed = 0 then raise exception 'Item unavailable' using errcode = '23503'; end if;
   elsif kind = 'resource' then

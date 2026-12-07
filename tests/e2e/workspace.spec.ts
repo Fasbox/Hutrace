@@ -244,7 +244,7 @@ test('las rutas privadas no desbordan y no tienen violaciones graves de accesibi
     localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
   }, login.data.session)
 
-  const routes = ['/inicio', '/proyectos', '/tareas', '/clientes', '/documentos', '/notas', '/calendario', '/archivos', '/papelera', '/configuracion']
+  const routes = ['/inicio', '/proyectos', '/tareas', '/clientes', '/documentos', '/notas', '/calendario', '/archivos', '/tiempo', '/papelera', '/configuracion']
   const problems: string[] = []
   for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme })
@@ -261,4 +261,45 @@ test('las rutas privadas no desbordan y no tienen violaciones graves de accesibi
     }
   }
   expect(problems, info.project.name).toEqual([])
+})
+
+test('registra tiempo con temporizador y entrada manual', async ({ page }, info) => {
+  const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  await page.addInitScript((session) => {
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
+  }, login.data.session)
+  const suffix = info.project.name + '-' + String(info.retry)
+  const name = 'Tiempo ' + suffix
+  const project = await supabase.from('projects').insert({ name }).select('id').single()
+  if (!project.data) throw new Error('No se pudo crear el proyecto de prueba.')
+  await supabase.from('tasks').insert({ project_id: project.data.id, title: 'Tarea cronometrada ' + suffix })
+
+  await page.goto('/tiempo')
+  await page.getByLabel('Proyecto').first().selectOption({ label: name })
+  await page.getByLabel('Tarea').selectOption({ label: 'Tarea cronometrada ' + suffix })
+  await page.getByLabel('En qué trabajas').fill('Maquetación ' + suffix)
+  await page.getByRole('button', { name: 'Iniciar' }).click()
+  await expect(page.getByRole('group', { name: 'Temporizador en curso' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('group', { name: 'Temporizador en curso' })).toBeVisible()
+  await page.getByRole('button', { name: 'Detener' }).click()
+  await expect(page.getByText('Maquetación ' + suffix)).toBeVisible()
+  await expect.poll(async () => (await supabase.from('time_entries').select('ended_at').eq('project_id', project.data.id)).data?.filter((row) => row.ended_at).length).toBe(1)
+
+  await page.getByRole('button', { name: 'Entrada manual' }).click()
+  await page.getByLabel('Descripción').fill('Reunión ' + suffix)
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page.getByText('Reunión ' + suffix)).toBeVisible()
+
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Enviar a la papelera la entrada Reunión ' + suffix }).click()
+  await expect(page.getByText('Reunión ' + suffix)).toHaveCount(0)
+  await page.goto('/papelera')
+  await expect(page.getByText('Reunión ' + suffix)).toBeVisible()
+  await page.getByRole('button', { name: 'Restaurar Reunión ' + suffix }).click()
+  await page.goto('/proyectos/' + project.data.id + '?panel=tiempo')
+  await expect(page.getByText('Reunión ' + suffix)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Por tarea' })).toBeVisible()
 })

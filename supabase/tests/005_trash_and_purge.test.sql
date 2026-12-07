@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(22);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at)
 values ('11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated', 'owner@example.test', now()),
@@ -37,7 +37,14 @@ select is((select upload_status from public.attachments), 'orphaned', 'Marca el 
 select lives_ok($$select public.finish_file_purge((select id from public.attachments))$$, 'Elimina el registro cuando el objeto ya no existe');
 select is((select count(*) from public.attachments), 0::bigint, 'No queda rastro del archivo');
 update public.projects set deleted_at = now() where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-select throws_ok($$select public.purge_trashed('project', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, '23503', null, 'No purga un proyecto con contenido');
+select lives_ok($$select public.reserve_attachment('queda.txt', 'text/plain', 5, null, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, 'Reserva otro archivo');
+select throws_ok($$select public.purge_trashed('project', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, '23503', null, 'No purga un proyecto con archivos');
+reset role;
+delete from public.project_attachments;
+delete from public.attachments;
+set local role authenticated;
+select lives_ok($$select public.purge_trashed('project', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, 'Purga el proyecto con sus tareas y contenido');
+select is((select count(*) from public.projects) + (select count(*) from public.tasks) + (select count(*) from public.resources), 0::bigint, 'No queda contenido del proyecto');
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
 select throws_ok($$select public.restore_trashed('project', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, '42501', null, 'Otra cuenta no puede restaurar');
 select throws_ok($$select public.purge_trashed('resource', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd')$$, '42501', null, 'Otra cuenta no puede purgar');

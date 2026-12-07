@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Vitest usa su propia caché: compartir node_modules/.vite con el build la dejaba corrupta y rompía las pruebas de forma intermitente.
+  cacheDir: process.env['VITEST'] ? 'node_modules/.vitest-cache' : 'node_modules/.vite',
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
@@ -27,8 +29,6 @@ export default defineConfig({
   preview: { port: 4173 },
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'tests/unit/**/*.test.{ts,tsx}'],
-    // El pool por defecto falló de forma intermitente en Windows ("Cannot read properties of undefined (reading 'config')").
-    pool: 'forks',
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],

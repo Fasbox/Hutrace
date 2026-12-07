@@ -2,8 +2,10 @@ export const backupVersion = 1
 export const backupTables = [
   'clients', 'projects', 'tags', 'project_tags', 'tasks', 'checklist_items', 'task_tags', 'documents', 'document_tags',
   'task_documents', 'attachments', 'task_attachments', 'document_attachments', 'project_attachments',
-  'journal_entries', 'resources', 'events', 'activity_logs',
+  'journal_entries', 'resources', 'events', 'time_entries', 'activity_logs',
 ] as const
+/** Tablas añadidas después de la versión 1: un respaldo anterior puede no incluirlas. */
+export const optionalBackupTables: readonly string[] = ['time_entries']
 export type BackupTable = (typeof backupTables)[number]
 export type BackupData = Record<BackupTable, Record<string, unknown>[]>
 

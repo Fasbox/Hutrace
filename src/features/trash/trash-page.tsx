@@ -15,7 +15,8 @@ export default function TrashPage() {
   const names = new Map(projects.data?.map((project) => [project.id, project.name]))
 
   function purge(item: TrashItem) {
-    if (window.confirm('¿Eliminar definitivamente «' + item.title + '»? Esta acción no se puede deshacer.')) {
+    const extra = item.kind === 'project' ? ' Se eliminarán también sus tareas, documentos, archivos, bitácora, recursos, eventos y tiempo.' : ''
+    if (window.confirm('¿Eliminar definitivamente «' + item.title + '»?' + extra + ' Esta acción no se puede deshacer.')) {
       change.act(() => purgeItem(item), refreshKeys)
     }
   }

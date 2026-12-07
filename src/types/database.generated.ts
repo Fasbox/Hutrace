@@ -283,6 +283,26 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"time_entries": {
+                  Row: {
+                    "billable": boolean,"created_at": string,"deleted_at": string | null,"description": string,"ended_at": string | null,"id": string,"project_id": string,"started_at": string,"task_id": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billable"?: boolean,"created_at"?: string,"deleted_at"?: string | null,"description"?: string,"ended_at"?: string | null,"id"?: string,"project_id": string,"started_at": string,"task_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "billable"?: boolean,"created_at"?: string,"deleted_at"?: string | null,"description"?: string,"ended_at"?: string | null,"id"?: string,"project_id"?: string,"started_at"?: string,"task_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "time_project_owner_fk"
+      columns: ["project_id","user_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"resources": {
                   Row: {
                     "category": string,"created_at": string,"deleted_at": string | null,"description": string | null,"id": string,"name": string,"project_id": string,"updated_at": string,"url": string,"user_id": string
@@ -452,6 +472,8 @@ isOneToOne: false
             commitment_to_task: { Args: { entry_key: string }; Returns: string }
             restore_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
             purge_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
+            start_timer: { Args: { project_key: string; task_key?: string; note?: string }; Returns: Database['public']['Tables']['time_entries']['Row'] }
+            stop_timer: { Args: Record<PropertyKey, never>; Returns: Database['public']['Tables']['time_entries']['Row'] }
             begin_file_purge: { Args: { file_key: string }; Returns: string }
             finish_file_purge: { Args: { file_key: string }; Returns: undefined }
             restore_workspace: { Args: { payload: Json }; Returns: Json }

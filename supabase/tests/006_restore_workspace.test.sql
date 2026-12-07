@@ -22,6 +22,7 @@ insert into public.resources (project_id, name, url, category) values ('aaaaaaaa
 update public.tasks set deleted_at = now() where id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 reset role;
+update public.attachments set upload_status = 'ready', reservation_expires_at = null;
 create temp table backup_payload on commit drop as
 select jsonb_build_object('version', 1, 'tables', jsonb_build_object(
   'clients', (select coalesce(jsonb_agg(to_jsonb(t)), '[]') from public.clients t),

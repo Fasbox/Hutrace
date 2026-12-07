@@ -39,7 +39,16 @@ jobs:
           sed -i '/"email": {/,/"enabled":/s/"enabled": false/"enabled": true/' supabase/config.jsonc
       - run: npx supabase start
       - run: npx supabase db reset
-      - run: npx supabase test db
+      - name: Run database tests
+        run: |
+          set +e
+          npx supabase test db 2>&1 | tee db-test.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            summary=$(grep -vE '^\s*(ok |[0-9]+\.\.[0-9]+)' db-test.log | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=pgTAP::${summary}"
+          fi
+          exit "$status"
       - run: npm run db:types
       - uses: actions/upload-artifact@v7.0.2
         with:

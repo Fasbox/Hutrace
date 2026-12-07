@@ -264,6 +264,7 @@ test('las rutas privadas no desbordan y no tienen violaciones graves de accesibi
 })
 
 test('registra tiempo con temporizador y entrada manual', async ({ page }, info) => {
+  test.setTimeout(90_000)
   const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
   const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
   if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')

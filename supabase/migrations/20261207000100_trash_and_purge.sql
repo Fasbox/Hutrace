@@ -44,6 +44,12 @@ begin
       raise exception 'Restore the parent first' using errcode = '23514';
     end if;
     update public.time_entries set deleted_at = null where id = item_key and user_id = owner_key and deleted_at is not null and ended_at is not null;
+  elsif kind = 'finance' then
+    if exists (select 1 from public.finance_entries f join public.projects p on p.id = f.project_id and p.user_id = f.user_id
+      where f.id = item_key and f.user_id = owner_key and p.deleted_at is not null) then
+      raise exception 'Restore the parent first' using errcode = '23514';
+    end if;
+    update public.finance_entries set deleted_at = null where id = item_key and user_id = owner_key and deleted_at is not null;
   elsif kind = 'journal' then
     if exists (select 1 from public.journal_entries j join public.projects p on p.id = j.project_id and p.user_id = j.user_id
       where j.id = item_key and j.user_id = owner_key and p.deleted_at is not null) then
@@ -118,8 +124,9 @@ begin
     if exists (select 1 from public.attachments where project_id = item_key and user_id = owner_key and upload_status in ('ready', 'uploading', 'orphaned')) then
       raise exception 'Delete the project files first' using errcode = '23503';
     end if;
-    set constraints public.tasks_parent_scope_fk, public.documents_parent_owner_fk deferred;
     delete from public.time_entries where project_id = item_key and user_id = owner_key;
+    delete from public.finance_entries where project_id = item_key and user_id = owner_key;
+    delete from public.project_rates where project_id = item_key and user_id = owner_key;
     delete from public.journal_entries where project_id = item_key and user_id = owner_key;
     delete from public.resources where project_id = item_key and user_id = owner_key;
     delete from public.events where project_id = item_key and user_id = owner_key;
@@ -132,9 +139,16 @@ begin
     delete from public.document_versions where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
     delete from public.document_tags where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
     delete from public.document_attachments where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
-    delete from public.tasks where project_id = item_key and user_id = owner_key;
-    delete from public.documents where project_id = item_key and user_id = owner_key;
-    set constraints public.tasks_parent_scope_fk, public.documents_parent_owner_fk immediate;
+    loop
+      delete from public.tasks t where t.project_id = item_key and t.user_id = owner_key
+        and not exists (select 1 from public.tasks c where c.parent_id = t.id and c.user_id = owner_key);
+      exit when not found;
+    end loop;
+    loop
+      delete from public.documents d where d.project_id = item_key and d.user_id = owner_key
+        and not exists (select 1 from public.documents c where c.parent_id = d.id and c.user_id = owner_key);
+      exit when not found;
+    end loop;
     delete from public.project_tags where project_id = item_key and user_id = owner_key;
     delete from public.project_attachments where project_id = item_key and user_id = owner_key;
     delete from public.attachments where project_id = item_key and user_id = owner_key and upload_status in ('reserved', 'failed', 'cancelled');
@@ -146,6 +160,10 @@ begin
     if changed = 0 then raise exception 'Item unavailable' using errcode = '23503'; end if;
   elsif kind = 'time' then
     delete from public.time_entries where id = item_key and user_id = owner_key and deleted_at is not null;
+    get diagnostics changed = row_count;
+    if changed = 0 then raise exception 'Item unavailable' using errcode = '23503'; end if;
+  elsif kind = 'finance' then
+    delete from public.finance_entries where id = item_key and user_id = owner_key and deleted_at is not null;
     get diagnostics changed = row_count;
     if changed = 0 then raise exception 'Item unavailable' using errcode = '23503'; end if;
   elsif kind = 'resource' then

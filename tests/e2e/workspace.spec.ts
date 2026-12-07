@@ -244,7 +244,7 @@ test('las rutas privadas no desbordan y no tienen violaciones graves de accesibi
     localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
   }, login.data.session)
 
-  const routes = ['/inicio', '/proyectos', '/tareas', '/clientes', '/documentos', '/notas', '/calendario', '/archivos', '/tiempo', '/papelera', '/configuracion']
+  const routes = ['/inicio', '/proyectos', '/tareas', '/clientes', '/documentos', '/notas', '/calendario', '/archivos', '/tiempo', '/finanzas', '/papelera', '/configuracion']
   const problems: string[] = []
   for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme })
@@ -326,4 +326,47 @@ test('restaura una versión anterior de un documento', async ({ page }, info) =>
   await page.getByRole('button', { name: /^Restaurar la versión del/ }).first().click()
   await expect(page.getByLabel('Contenido del documento')).toContainText('Texto original ' + suffix)
   await expect.poll(async () => (await supabase.from('documents').select('plain_text').eq('id', created.data.id).single()).data?.plain_text).toContain('Texto original')
+})
+
+test('registra ingresos, gastos y tarifa y calcula el resultado', async ({ page }, info) => {
+  const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  await page.addInitScript((session) => {
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
+  }, login.data.session)
+  const suffix = info.project.name + '-' + String(info.retry)
+  const project = await supabase.from('projects').insert({ name: 'Finanzas ' + suffix }).select('id').single()
+  if (!project.data) throw new Error('No se pudo crear el proyecto de prueba.')
+  const started = new Date(Date.now() - 2 * 3600_000).toISOString()
+  expect((await supabase.from('time_entries').insert({ project_id: project.data.id, started_at: started, ended_at: new Date(Date.now() - 3600_000).toISOString() })).error).toBeNull()
+
+  await page.goto('/proyectos/' + project.data.id + '?panel=finanzas')
+  await page.getByLabel('Tarifa por hora').fill('50000')
+  await page.getByRole('button', { name: 'Guardar tarifa' }).click()
+  await expect.poll(async () => (await supabase.from('project_rates').select('hourly_rate_minor').eq('project_id', project.data.id).single()).data?.hourly_rate_minor).toBe(5000000)
+
+  await page.getByRole('button', { name: 'Nuevo movimiento' }).click()
+  await page.getByLabel('Importe').fill('200000')
+  await page.getByLabel('Descripción').fill('Anticipo ' + suffix)
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page.getByText('Anticipo ' + suffix)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Nuevo movimiento' }).click()
+  await page.getByLabel('Tipo').selectOption('expense')
+  await page.getByLabel('Importe').fill('30000,50')
+  await page.getByLabel('Descripción').fill('Dominio ' + suffix)
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page.getByText('Dominio ' + suffix)).toBeVisible()
+  await expect(page.getByLabel('Resumen en COP')).toContainText(/169\.999,5/)
+  await expect(page.getByLabel('Resumen en COP')).toContainText('50.000')
+
+  await page.getByRole('button', { name: 'Nuevo movimiento' }).click()
+  await page.getByLabel('Importe').fill('1.000')
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'separadores de miles' })).toBeVisible()
+  await page.getByRole('button', { name: 'Cerrar' }).click()
+
+  await page.goto('/finanzas')
+  await expect(page.getByRole('link', { name: 'Finanzas ' + suffix })).toBeVisible()
 })

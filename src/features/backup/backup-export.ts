@@ -18,7 +18,7 @@ function save(bytes: Uint8Array, name: string) {
 const linkKeys: Partial<Record<BackupTable, string[]>> = {
   project_tags: ['project_id', 'tag_id'], task_tags: ['task_id', 'tag_id'], document_tags: ['document_id', 'tag_id'],
   task_documents: ['task_id', 'document_id'], task_attachments: ['task_id', 'attachment_id'],
-  document_attachments: ['document_id', 'attachment_id'], project_attachments: ['project_id', 'attachment_id'],
+  document_attachments: ['document_id', 'attachment_id'], project_attachments: ['project_id', 'attachment_id'], project_rates: ['project_id'],
 }
 
 export async function loadBackupData() {

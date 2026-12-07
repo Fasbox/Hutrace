@@ -323,6 +323,46 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"finance_entries": {
+                  Row: {
+                    "amount_minor": number,"created_at": string,"currency": string,"deleted_at": string | null,"description": string,"id": string,"kind": string,"occurred_on": string,"project_id": string,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"created_at"?: string,"currency": string,"deleted_at"?: string | null,"description"?: string,"id"?: string,"kind": string,"occurred_on": string,"project_id": string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"created_at"?: string,"currency"?: string,"deleted_at"?: string | null,"description"?: string,"id"?: string,"kind"?: string,"occurred_on"?: string,"project_id"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "finance_project_owner_fk"
+      columns: ["project_id","user_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"project_rates": {
+                  Row: {
+                    "currency": string,"hourly_rate_minor": number,"project_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "currency": string,"hourly_rate_minor": number,"project_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "currency"?: string,"hourly_rate_minor"?: number,"project_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_rates_project_owner_fk"
+      columns: ["project_id","user_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"resources": {
                   Row: {
                     "category": string,"created_at": string,"deleted_at": string | null,"description": string | null,"id": string,"name": string,"project_id": string,"updated_at": string,"url": string,"user_id": string

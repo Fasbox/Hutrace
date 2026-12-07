@@ -7,12 +7,12 @@ import { getSupabaseClient } from '@/lib/supabase/client'
 const db = getSupabaseClient
 const limit = 200
 
-export type TrashKind = 'client' | 'project' | 'task' | 'document' | 'file' | 'journal' | 'resource' | 'event' | 'time'
+export type TrashKind = 'client' | 'project' | 'task' | 'document' | 'file' | 'journal' | 'resource' | 'event' | 'time' | 'finance'
 export type TrashItem = { kind: TrashKind; id: string; title: string; deletedAt: string; projectId: string | null; detail: string }
 
 export const trashLabels: Record<TrashKind, string> = {
   client: 'Clientes', project: 'Proyectos', task: 'Tareas', document: 'Documentos y notas',
-  file: 'Archivos', journal: 'Bitácora', resource: 'Recursos', event: 'Eventos', time: 'Tiempo',
+  file: 'Archivos', journal: 'Bitácora', resource: 'Recursos', event: 'Eventos', time: 'Tiempo', finance: 'Finanzas',
 }
 export const trashKinds = Object.keys(trashLabels) as TrashKind[]
 
@@ -25,7 +25,7 @@ export const trashQuery = queryOptions({
   queryKey: ['trash'],
   queryFn: async ({ signal }): Promise<TrashItem[]> => {
     const client = db()
-    const [clients, projects, tasks, documents, files, journal, resources, events, time] = await Promise.all([
+    const [clients, projects, tasks, documents, files, journal, resources, events, time, finance] = await Promise.all([
       client.from('clients').select('id,name,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).limit(limit).abortSignal(signal),
       client.from('projects').select('id,name,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).limit(limit).abortSignal(signal),
       client.from('tasks').select('id,title,project_id,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).limit(limit).abortSignal(signal),
@@ -35,6 +35,7 @@ export const trashQuery = queryOptions({
       client.from('resources').select('id,name,project_id,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).limit(limit).abortSignal(signal),
       client.from('events').select('id,title,project_id,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).limit(limit).abortSignal(signal),
       client.from('time_entries').select('id,description,project_id,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).limit(limit).abortSignal(signal),
+      client.from('finance_entries').select('id,description,kind,amount_minor,currency,project_id,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).limit(limit).abortSignal(signal),
     ])
     return [
       ...rows(clients).map((row) => ({ kind: 'client' as const, id: row.id, title: row.name, deletedAt: row.deleted_at, projectId: null, detail: '' })),
@@ -46,11 +47,12 @@ export const trashQuery = queryOptions({
       ...rows(resources).map((row) => ({ kind: 'resource' as const, id: row.id, title: row.name, deletedAt: row.deleted_at, projectId: row.project_id, detail: '' })),
       ...rows(events).map((row) => ({ kind: 'event' as const, id: row.id, title: row.title, deletedAt: row.deleted_at, projectId: row.project_id, detail: '' })),
       ...rows(time).map((row) => ({ kind: 'time' as const, id: row.id, title: row.description || 'Entrada de tiempo', deletedAt: row.deleted_at, projectId: row.project_id, detail: '' })),
+      ...rows(finance).map((row) => ({ kind: 'finance' as const, id: row.id, title: row.description || (row.kind === 'income' ? 'Ingreso' : 'Gasto') + ' de ' + (row.amount_minor / 100).toFixed(2) + ' ' + row.currency, deletedAt: row.deleted_at, projectId: row.project_id, detail: row.kind === 'income' ? 'Ingreso' : 'Gasto' })),
     ]
   },
 })
 
-export const refreshKeys = ['trash', 'clients', 'projects', 'tasks', 'documents', 'files', 'journal', 'resources', 'events', 'time-entries', 'project-files']
+export const refreshKeys = ['trash', 'clients', 'projects', 'tasks', 'documents', 'files', 'journal', 'resources', 'events', 'time-entries', 'finance', 'project-files']
 
 export async function restoreItem(item: Pick<TrashItem, 'kind' | 'id'>) {
   if (item.kind === 'document') return setDocumentTrash(item.id, false)

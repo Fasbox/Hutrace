@@ -31,7 +31,7 @@ begin
     or exists (select 1 from public.tasks where user_id = owner_key) or exists (select 1 from public.documents where user_id = owner_key)
     or exists (select 1 from public.attachments where user_id = owner_key) or exists (select 1 from public.tags where user_id = owner_key)
     or exists (select 1 from public.journal_entries where user_id = owner_key) or exists (select 1 from public.resources where user_id = owner_key)
-    or exists (select 1 from public.events where user_id = owner_key) or exists (select 1 from public.time_entries where user_id = owner_key)
+    or exists (select 1 from public.events where user_id = owner_key) or exists (select 1 from public.time_entries where user_id = owner_key) or exists (select 1 from public.finance_entries where user_id = owner_key)
   then raise exception 'Workspace is not empty' using errcode = '55000'; end if;
 
   insert into public.clients select * from jsonb_populate_recordset(null::public.clients, private.restore_rows(data -> 'clients', owner_key));
@@ -60,6 +60,8 @@ begin
   insert into public.resources select * from jsonb_populate_recordset(null::public.resources, private.restore_rows(data -> 'resources', owner_key));
   insert into public.events select * from jsonb_populate_recordset(null::public.events, private.restore_rows(data -> 'events', owner_key));
   insert into public.time_entries select * from jsonb_populate_recordset(null::public.time_entries, private.restore_rows(data -> 'time_entries', owner_key));
+  insert into public.project_rates select * from jsonb_populate_recordset(null::public.project_rates, private.restore_rows(data -> 'project_rates', owner_key));
+  insert into public.finance_entries select * from jsonb_populate_recordset(null::public.finance_entries, private.restore_rows(data -> 'finance_entries', owner_key));
 
   delete from public.activity_logs where user_id = owner_key and created_at >= started;
   insert into public.activity_logs select * from jsonb_populate_recordset(null::public.activity_logs, private.restore_rows(data -> 'activity_logs', owner_key));

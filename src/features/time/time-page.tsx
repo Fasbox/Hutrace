@@ -1,5 +1,5 @@
 import { Pencil, Play, Square, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -10,19 +10,10 @@ import type { Project, Task } from '@/features/workspace/model'
 import { projectsQuery, tasksQuery } from '@/features/workspace/repository'
 import { useChange } from '@/features/workspace/use-change'
 import { entrySeconds, formatDuration, groupByDay, totalsBy, type TimeEntry } from './time-model'
+import { useNow } from './use-now'
 import { saveTimeEntry, startTimer, stopTimer, timeEntriesQuery, trashTimeEntry } from './time-repository'
 
 const keys = ['time-entries']
-
-function useNow(active: boolean) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!active) return
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [active])
-  return now
-}
 
 export default function TimePage() {
   return <><PageHeader title="Tiempo" detail="Registra cuánto dedicas a cada proyecto y tarea." /><TimeWorkspace /></>

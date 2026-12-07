@@ -37,6 +37,9 @@ select is((select upload_status from public.attachments), 'orphaned', 'Marca el 
 select lives_ok($$select public.finish_file_purge((select id from public.attachments))$$, 'Elimina el registro cuando el objeto ya no existe');
 select is((select count(*) from public.attachments), 0::bigint, 'No queda rastro del archivo');
 select lives_ok($$select public.reserve_attachment('queda.txt', 'text/plain', 5, null, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, 'Reserva otro archivo');
+reset role;
+update public.attachments set upload_status = 'ready', reservation_expires_at = null;
+set local role authenticated;
 update public.projects set deleted_at = now() where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 select throws_ok($$select public.purge_trashed('project', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, '23503', null, 'No purga un proyecto con archivos');
 reset role;

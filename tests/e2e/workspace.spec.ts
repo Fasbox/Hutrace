@@ -303,3 +303,27 @@ test('registra tiempo con temporizador y entrada manual', async ({ page }, info)
   await expect(page.getByText('Reunión ' + suffix)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Por tarea' })).toBeVisible()
 })
+
+test('restaura una versión anterior de un documento', async ({ page }, info) => {
+  const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  await page.addInitScript((session) => {
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
+  }, login.data.session)
+  const suffix = info.project.name + '-' + String(info.retry)
+  const created = await supabase.from('documents').insert({ title: 'Historial ' + suffix }).select('id').single()
+  if (!created.data) throw new Error('No se pudo crear el documento de prueba.')
+  const block = (text: string) => [{ type: 'paragraph', content: [{ type: 'text', text, styles: {} }] }]
+  expect((await supabase.rpc('save_document_revision', { document_id: created.data.id, expected_revision: 1, next_content: block('Texto original ' + suffix) })).error).toBeNull()
+  expect((await supabase.rpc('save_document_revision', { document_id: created.data.id, expected_revision: 2, next_content: block('Texto cambiado ' + suffix) })).error).toBeNull()
+
+  await page.goto('/documentos?doc=' + created.data.id)
+  await expect(page.getByLabel('Contenido del documento')).toContainText('Texto cambiado ' + suffix)
+  await page.getByRole('button', { name: 'Historial de versiones' }).click()
+  await expect(page.getByText('Texto original ' + suffix)).toBeVisible()
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: /^Restaurar la versión del/ }).first().click()
+  await expect(page.getByLabel('Contenido del documento')).toContainText('Texto original ' + suffix)
+  await expect.poll(async () => (await supabase.from('documents').select('plain_text').eq('id', created.data.id).single()).data?.plain_text).toContain('Texto original')
+})

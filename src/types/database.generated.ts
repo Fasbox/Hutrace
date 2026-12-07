@@ -303,6 +303,26 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"document_versions": {
+                  Row: {
+                    "content": Json,"created_at": string,"document_id": string,"id": string,"plain_text": string,"revision": number,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": Json,"created_at"?: string,"document_id": string,"id"?: string,"plain_text"?: string,"revision": number,"title": string,"user_id"?: string
+                  }
+                  Update: {
+                    "content"?: Json,"created_at"?: string,"document_id"?: string,"id"?: string,"plain_text"?: string,"revision"?: number,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_versions_document_owner_fk"
+      columns: ["document_id","user_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"resources": {
                   Row: {
                     "category": string,"created_at": string,"deleted_at": string | null,"description": string | null,"id": string,"name": string,"project_id": string,"updated_at": string,"url": string,"user_id": string
@@ -472,6 +492,7 @@ isOneToOne: false
             commitment_to_task: { Args: { entry_key: string }; Returns: string }
             restore_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
             purge_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
+            restore_document_version: { Args: { version_key: string }; Returns: Database['public']['Tables']['documents']['Row'] }
             start_timer: { Args: { project_key: string; task_key?: string; note?: string }; Returns: Database['public']['Tables']['time_entries']['Row'] }
             stop_timer: { Args: Record<PropertyKey, never>; Returns: Database['public']['Tables']['time_entries']['Row'] }
             begin_file_purge: { Args: { file_key: string }; Returns: string }

@@ -80,3 +80,22 @@ export async function saveRevision(id: string, revision: number, content: Json) 
   if (error || !data) throw new Error('No pudimos guardar tus cambios.')
   return data.revision
 }
+
+export function documentVersionsQuery(id: string) {
+  return queryOptions({
+    queryKey: ['document-versions', id],
+    queryFn: async ({ signal }) => {
+      const { data, error } = await db().from('document_versions').select('id,revision,title,plain_text,created_at')
+        .eq('document_id', id).order('revision', { ascending: false }).abortSignal(signal)
+      if (error) throw new Error('No pudimos consultar el historial.')
+      return data
+    },
+  })
+}
+
+export async function restoreDocumentVersion(version: string) {
+  const { error } = await db().rpc('restore_document_version', { version_key: version })
+  if (error?.code === '23503') throw new Error('Esta versión usa archivos que ya no existen o el documento no está disponible.')
+  if (error?.code === '40001') throw new Error('El documento cambió mientras restaurabas. Inténtalo de nuevo.')
+  if (error) throw new Error('No pudimos restaurar la versión.')
+}

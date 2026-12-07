@@ -43,6 +43,7 @@ begin
   insert into public.task_tags select * from jsonb_populate_recordset(null::public.task_tags, private.restore_rows(data -> 'task_tags', owner_key));
   insert into public.documents select * from jsonb_populate_recordset(null::public.documents, private.restore_rows(data -> 'documents', owner_key, true));
   insert into public.document_tags select * from jsonb_populate_recordset(null::public.document_tags, private.restore_rows(data -> 'document_tags', owner_key));
+  insert into public.document_versions select * from jsonb_populate_recordset(null::public.document_versions, private.restore_rows(data -> 'document_versions', owner_key));
   insert into public.task_documents select * from jsonb_populate_recordset(null::public.task_documents, private.restore_rows(data -> 'task_documents', owner_key));
 
   select coalesce(jsonb_agg(e || jsonb_build_object(

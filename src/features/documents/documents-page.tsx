@@ -8,6 +8,7 @@ import { Empty, Field, FormDialog, Input, LoadFailure, PageHeader, Select } from
 import { projectsQuery, tasksQuery } from '@/features/workspace/repository'
 import { normalizeSearch } from '@/features/workspace/model'
 import { useChange } from '@/features/workspace/use-change'
+import { VersionHistory } from './version-history'
 import { searchQuery } from '@/features/productivity/repository'
 import { useDebounced } from '@/features/productivity/use-debounced'
 import { createDocument, documentHref, documentQuery, documentsQuery, duplicateDocument, linkNote, moveDocument, convertNote, setDocumentTrash, updateDocument, type DocumentEntry, type DocumentKind } from './documents-repository'
@@ -63,6 +64,7 @@ export function DocumentsWorkspace({ projectId, readOnly = false, kind = 'docume
   const trash = params.get('vista') === 'papelera'
   const [search, setSearch] = useState('')
   const [dialog, setDialog] = useState<Action>()
+  const [reloadKey, setReloadKey] = useState(0)
   const [noteAction, setNoteAction] = useState<'convert' | 'link'>()
   const created = useRef(false)
   const [savedPage, setSavedPage] = useState<string>()
@@ -143,6 +145,7 @@ export function DocumentsWorkspace({ projectId, readOnly = false, kind = 'docume
             {!note && <Button size="icon" variant="ghost" aria-label="Duplicar documento" disabled={actionsBlocked} onClick={() => {
               void change.run(() => duplicateDocument(selected.id), keys).then((id) => { if (typeof id === 'string') void navigate(location(id)) }).catch(() => undefined)
             }}><Copy className="size-4" /></Button>}
+            <VersionHistory documentId={selected.id} title={selected.title} disabled={actionsBlocked} onRestored={() => setReloadKey((value) => value + 1)} />
             <Button size="icon" variant="ghost" aria-label={note ? 'Asignar proyecto' : 'Mover documento'} disabled={actionsBlocked} onClick={() => setDialog({ kind: 'move', page: selected })}><FolderInput className="size-4" /></Button>
             <Button size="icon" variant="ghost" aria-label={'Enviar ' + singular + ' a la papelera'} disabled={actionsBlocked} onClick={() => {
               if (window.confirm(note ? '¿Enviar esta nota a la papelera?' : '¿Enviar este documento y sus subpáginas a la papelera?')) {
@@ -154,7 +157,7 @@ export function DocumentsWorkspace({ projectId, readOnly = false, kind = 'docume
             void change.run(() => setDocumentTrash(selected.id, false), keys).then(() => navigate(location(selected.id, false))).catch(() => undefined)
           }}><RotateCcw className="size-4" />Restaurar {singular}</Button>}
         </header>
-        <OpenDocument key={selected.id + ':' + (selected.project_id ?? '')} page={selected} pages={documents.data} readOnly={locked} onSaveState={onSaveState} />
+        <OpenDocument key={selected.id + ':' + (selected.project_id ?? '') + ':' + reloadKey} page={selected} pages={documents.data} readOnly={locked} onSaveState={onSaveState} />
       </article> : <div className="hidden md:block"><Empty title={active ? 'El elemento no está disponible en esta vista' : note ? 'Selecciona una nota' : 'Selecciona un documento'} /></div>}
       {activeDialog && <DocumentDialog kind={kind} dialog={activeDialog} pages={pages} projects={projects.data} onClose={closeDialog} onSave={async (title, destination, ancestor) => {
         if (activeDialog.kind === 'create') {

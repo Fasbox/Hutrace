@@ -104,6 +104,7 @@ begin
         select item_key, 0 union all select d.id, b.depth + 1 from public.documents d join branch b on d.parent_id = b.id where d.user_id = owner_key
       ) select id from branch order by depth desc
     loop
+      delete from public.document_versions where document_id = node and user_id = owner_key;
       delete from public.document_tags where document_id = node and user_id = owner_key;
       delete from public.document_attachments where document_id = node and user_id = owner_key;
       delete from public.task_documents where document_id = node and user_id = owner_key;
@@ -117,7 +118,7 @@ begin
     if exists (select 1 from public.attachments where project_id = item_key and user_id = owner_key and upload_status in ('ready', 'uploading', 'orphaned')) then
       raise exception 'Delete the project files first' using errcode = '23503';
     end if;
-    set constraints tasks_parent_scope_fk, documents_parent_owner_fk deferred;
+    set constraints public.tasks_parent_scope_fk, public.documents_parent_owner_fk deferred;
     delete from public.time_entries where project_id = item_key and user_id = owner_key;
     delete from public.journal_entries where project_id = item_key and user_id = owner_key;
     delete from public.resources where project_id = item_key and user_id = owner_key;
@@ -128,11 +129,12 @@ begin
     delete from public.task_documents where user_id = owner_key and (
       task_id in (select id from public.tasks where project_id = item_key and user_id = owner_key)
       or document_id in (select id from public.documents where project_id = item_key and user_id = owner_key));
+    delete from public.document_versions where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
     delete from public.document_tags where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
     delete from public.document_attachments where user_id = owner_key and document_id in (select id from public.documents where project_id = item_key and user_id = owner_key);
     delete from public.tasks where project_id = item_key and user_id = owner_key;
     delete from public.documents where project_id = item_key and user_id = owner_key;
-    set constraints tasks_parent_scope_fk, documents_parent_owner_fk immediate;
+    set constraints public.tasks_parent_scope_fk, public.documents_parent_owner_fk immediate;
     delete from public.project_tags where project_id = item_key and user_id = owner_key;
     delete from public.project_attachments where project_id = item_key and user_id = owner_key;
     delete from public.attachments where project_id = item_key and user_id = owner_key and upload_status in ('reserved', 'failed', 'cancelled');

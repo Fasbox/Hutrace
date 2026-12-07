@@ -63,6 +63,18 @@ La persona propietaria confirmó que pudo entrar desde su navegador.
 - **Responsive y accesibilidad**: una prueba de Playwright recorre las 10 rutas privadas en claro y oscuro, en escritorio y móvil, y exige cero desbordamiento horizontal y cero violaciones axe WCAG A/AA graves o críticas (`@axe-core/playwright`, MPL-2.0, solo desarrollo).
 - **Seguridad**: `npm audit` sin vulnerabilidades. No se subieron secretos (`.env.local` está ignorado). Las funciones nuevas son `security definer` con `search_path` vacío, ejecución solo para `authenticated` y comprobación de propietario autorizado.
 
+## Fase 5 en curso (rama `fase-3-hutrace`)
+
+Implementado con migración, pruebas pgTAP y cliente:
+
+- Control de tiempo (`20261207000300`, pgTAP 007): un temporizador activo por usuario, máximo 24 h, papelera y restauración.
+- Historial de versiones de documentos (`20261207000400`, pgTAP 008): instantánea cada 10 min como mínimo, máximo 50, restauración.
+- Finanzas por proyecto (`20261207000500`, pgTAP 009): tarifas, ingresos y gastos por moneda.
+- Alertas de cabecera (solo cliente, prueba unitaria `alerts-model`).
+- Tareas recurrentes (`20261207000600`, pgTAP 010): al completar se crea la siguiente ocurrencia.
+
+Estado de verificación: lint, typecheck y 39 pruebas unitarias pasan en local. pgTAP 007–010 y e2e dependen de CI (sin Docker local); una falla de 009 (expectativa de código de error) se corrigió tras el run del commit `ec40429`. Resultado definitivo pendiente de confirmar en CI del último commit. Sin e2e propio para recurrencia ni alertas.
+
 ## Verificación real más reciente (commit `7f94763`)
 
 - Local: lint, typecheck, build y 23 pruebas de Vitest correctas. En Windows, la primera ejecución de `npm run test` tras `lint` falla a veces con `Cannot read properties of undefined (reading 'config')`; la segunda pasa siempre. Se fijó `pool: 'forks'` y no se ha podido eliminar del todo.

@@ -42,6 +42,7 @@
     "@tanstack/react-query": "^5.108.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "fflate": "^0.8.3",
     "lucide-react": "^1.88.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",

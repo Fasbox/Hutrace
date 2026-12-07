@@ -3,6 +3,9 @@
 import { expect, test } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { Buffer } from 'node:buffer'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { strFromU8, unzipSync } from 'fflate'
 import { env } from 'node:process'
 import type { Database } from '../../src/types/database.generated'
 
@@ -178,4 +181,39 @@ test('restaura y elimina definitivamente desde la papelera', async ({ page }, in
   await page.getByRole('button', { name: 'Eliminar definitivamente Recurso borrado ' + suffix }).click()
   await expect(page.getByText('Recurso borrado ' + suffix)).toHaveCount(0)
   await expect.poll(async () => (await supabase.from('resources').select('id').eq('id', resource.data.id)).data?.length).toBe(0)
+})
+
+test('exporta un respaldo verificable de datos y archivos', async ({ page }, info) => {
+  const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  await page.addInitScript((session) => {
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
+  }, login.data.session)
+  const suffix = info.project.name + '-' + String(info.retry)
+  const created = await supabase.from('clients').insert({ name: 'Cliente respaldo ' + suffix }).select('id').single()
+  if (!created.data) throw new Error('No se pudo crear el cliente de prueba.')
+
+  await page.goto('/archivos')
+  const name = 'respaldo-' + suffix + '.txt'
+  const content = 'Contenido ' + suffix
+  await page.getByLabel('Seleccionar archivos').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(content) })
+  await expect(page.getByRole('listitem').filter({ hasText: name })).toBeVisible()
+
+  await page.goto('/configuracion')
+  const dataDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Exportar datos' }).click()
+  const dataPath = await (await dataDownload).path()
+  const data = unzipSync(readFileSync(dataPath))
+  const manifest = JSON.parse(strFromU8(data['manifest.json']!)) as { format: string; version: number; kind: string; entries: { path: string; sha256: string }[]; counts: Record<string, number> }
+  expect(manifest).toMatchObject({ format: 'hutrace-backup', version: 1, kind: 'data' })
+  for (const entry of manifest.entries) expect(createHash('sha256').update(data[entry.path]!).digest('hex')).toBe(entry.sha256)
+  const clients = JSON.parse(strFromU8(data['data/clients.json']!)) as { name: string }[]
+  expect(clients.some((row) => row.name === 'Cliente respaldo ' + suffix)).toBe(true)
+
+  const fileDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Exportar archivos' }).click()
+  const files = unzipSync(readFileSync(await (await fileDownload).path()))
+  const stored = Object.entries(files).find(([path]) => path.endsWith('/' + name))
+  expect(stored && strFromU8(stored[1])).toBe(content)
 })

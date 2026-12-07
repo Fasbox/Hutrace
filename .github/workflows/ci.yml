@@ -56,4 +56,13 @@ jobs:
           path: src/types/database.generated.ts
           if-no-files-found: error
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/test-workspace-e2e.mjs
+      - name: Run end-to-end tests
+        run: |
+          set +e
+          node scripts/test-workspace-e2e.mjs 2>&1 | tee e2e.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            summary=$(tail -120 e2e.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=e2e::${summary}"
+          fi
+          exit "$status"

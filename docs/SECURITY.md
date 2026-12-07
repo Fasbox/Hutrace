@@ -1,6 +1,6 @@
 # Seguridad y aprovisionamiento
 
-RLS protege los datos mediante el propietario autenticado. Los permisos limitan los campos que el cliente puede escribir y permiten quitar vínculos de tareas y documentos. El bucket privado exige una reserva vigente para la carga. El cliente solo puede borrar objetos de cargas huérfanas sin referencias. La purga definitiva de archivos guardados corresponde a la Fase 4.
+RLS protege los datos mediante el propietario autenticado. Los permisos limitan los campos que el cliente puede escribir y permiten quitar vínculos de tareas y documentos. El bucket privado exige una reserva vigente para la carga. El cliente solo puede borrar objetos de cargas huérfanas sin referencias. La purga definitiva solo se hace desde Papelera, con confirmación, y mediante funciones `security definer` que exigen propietario autorizado, elemento ya en la papelera y filtran por `user_id`. `restore_workspace` solo opera en un espacio vacío, descarta cualquier `user_id` del respaldo y usa el del propietario autenticado.
 
 ## Aprovisionar al propietario
 

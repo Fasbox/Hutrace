@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import { expect, test } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import { createClient } from '@supabase/supabase-js'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
@@ -233,4 +234,31 @@ test('exporta un respaldo verificable de datos y archivos', async ({ page }, inf
   const files = unzipSync(readFileSync(await (await fileDownload).path()))
   const stored = Object.entries(files).find(([path]) => path.endsWith('/' + name))
   expect(stored && strFromU8(stored[1])).toBe(content)
+})
+
+test('las rutas privadas no desbordan y no tienen violaciones graves de accesibilidad', async ({ page }, info) => {
+  const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  await page.addInitScript((session) => {
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
+  }, login.data.session)
+
+  const routes = ['/inicio', '/proyectos', '/tareas', '/clientes', '/documentos', '/notas', '/calendario', '/archivos', '/papelera', '/configuracion']
+  const problems: string[] = []
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme })
+    for (const route of routes) {
+      await page.goto(route)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, view: window.innerWidth }))
+      if (width.scroll > width.view) problems.push(theme + ' ' + route + ': desborda horizontalmente (' + width.scroll + ' > ' + width.view + ')')
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+      for (const violation of results.violations.filter((item) => item.impact === 'serious' || item.impact === 'critical')) {
+        problems.push(theme + ' ' + route + ': ' + violation.id + ' x' + violation.nodes.length + ' ' + (violation.nodes[0]?.target.join(' ') ?? ''))
+      }
+    }
+  }
+  expect(problems, info.project.name).toEqual([])
 })

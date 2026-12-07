@@ -103,3 +103,50 @@ test('edita páginas y administra archivos privados en el workspace', async ({ p
   await page.goto(documentUrl)
   await expect(page.getByLabel('Contenido del documento')).toContainText('Anota')
 })
+
+test('registra bitácora, recursos, eventos y busca desde la paleta', async ({ page }, info) => {
+  const supabase = createClient<Database>(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const login = await supabase.auth.signInWithPassword({ email: env.HUTRACE_TEST_EMAIL!, password: env.HUTRACE_TEST_PASSWORD! })
+  if (!login.data.session) throw new Error('El propietario de prueba no pudo iniciar sesión.')
+  await page.addInitScript((session) => {
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session))
+  }, login.data.session)
+
+  const suffix = info.project.name + '-' + String(info.retry)
+  const projectName = 'Proyecto Zafiro ' + suffix
+  const created = await supabase.from('projects').insert({ name: projectName }).select('id').single()
+  if (!created.data) throw new Error('No se pudo crear el proyecto de prueba.')
+  const project = '/proyectos/' + created.data.id
+
+  await page.goto(project + '?panel=bitacora')
+  await page.getByRole('button', { name: 'Nueva entrada' }).click()
+  await page.getByLabel('Título').fill('Reunión inicial ' + suffix)
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Reunión inicial ' + suffix })).toBeVisible()
+
+  await page.goto(project + '?panel=recursos')
+  await page.getByRole('button', { name: 'Nuevo recurso' }).click()
+  await page.getByLabel('Nombre').fill('Guía ' + suffix)
+  await page.getByLabel('Enlace').fill('https://example.com/guia')
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page.getByText('Guía ' + suffix)).toBeVisible()
+
+  await page.goto('/calendario')
+  await page.getByRole('button', { name: 'Nuevo evento' }).click()
+  await page.getByLabel('Título').fill('Entrega ' + suffix)
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect.poll(async () => (await supabase.from('events').select('id').eq('title', 'Entrega ' + suffix)).data?.length).toBe(1)
+
+  await page.goto('/notas')
+  await page.getByRole('button', { name: 'Nueva nota' }).click()
+  await page.getByLabel('Título').fill('Idea ' + suffix)
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Idea ' + suffix })).toBeVisible()
+
+  await page.goto('/inicio')
+  await expect(page.getByRole('heading', { name: 'Actividad reciente' })).toBeVisible()
+  await page.keyboard.press('Control+K')
+  await page.getByPlaceholder(/Buscar secciones/).fill('zafiro')
+  await page.getByRole('button', { name: new RegExp(projectName) }).click()
+  await expect(page).toHaveURL(new RegExp(project))
+})

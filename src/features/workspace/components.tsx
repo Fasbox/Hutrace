@@ -106,7 +106,7 @@ export function FormDialog({ title, onClose, onSave, children, details, actions,
     <Dialog.Root open onOpenChange={(open) => { if (!open && !saving) onClose() }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45" />
-        <Dialog.Content className={cn('fixed z-50 overflow-auto border border-border bg-popover shadow-lg focus:outline-none',
+        <Dialog.Content onInteractOutside={(event) => event.preventDefault()} className={cn('fixed z-50 overflow-auto border border-border bg-popover shadow-lg focus:outline-none',
           side
             ? 'inset-0 w-full sm:inset-y-0 sm:left-auto sm:right-0 sm:max-w-xl'
             : 'left-1/2 top-1/2 max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-xl'
@@ -117,7 +117,7 @@ export function FormDialog({ title, onClose, onSave, children, details, actions,
             <Dialog.Close asChild><Button type="button" variant="ghost" size="icon" aria-label="Cerrar" disabled={saving}><X className="size-4" /></Button></Dialog.Close>
           </div>
           <form onSubmit={(event) => void submit(event)} className="grid gap-4 px-5 py-5">
-            <fieldset disabled={readOnly || saving} className="grid min-w-0 gap-4">{children}</fieldset>
+            <fieldset disabled={readOnly} className="grid min-w-0 gap-4">{children}</fieldset>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             {!readOnly && <div className="flex flex-wrap items-center justify-end gap-2">
               {actions}

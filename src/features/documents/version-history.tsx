@@ -38,7 +38,7 @@ export function VersionHistory({ documentId, title, disabled, onRestored }: { do
     <Dialog.Trigger asChild><Button size="icon" variant="ghost" aria-label="Historial de versiones" disabled={disabled}><History className="size-4" /></Button></Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45" />
-      <Dialog.Content className="fixed left-1/2 top-[8%] z-50 grid max-h-[84vh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-xl border border-border bg-popover shadow-2xl focus:outline-none">
+      <Dialog.Content onInteractOutside={(event) => event.preventDefault()} className="fixed left-1/2 top-[8%] z-50 grid max-h-[84vh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-xl border border-border bg-popover shadow-2xl focus:outline-none">
         <div className="flex items-start justify-between gap-3 border-b border-border p-4">
           <div className="min-w-0">
             <Dialog.Title className="font-semibold">Historial de versiones</Dialog.Title>

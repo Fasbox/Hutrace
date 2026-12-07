@@ -20,10 +20,11 @@ select is((select count(*) from public.task_documents), 1::bigint, 'Conserva la 
 select is(public.convert_note('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', false),
   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid, 'Convierte a documento sin perder el identificador');
 select is((select plain_text from public.documents where id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'), 'Validar composición', 'Conserva el contenido del documento');
-insert into public.journal_entries (id, title, entry_type, project_id) values (
-  'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'Aprobar diseño', 'commitment', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+insert into public.journal_entries (title, entry_type, project_id) values (
+  'Aprobar diseño', 'commitment', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 );
-select lives_ok($$select public.commitment_to_task('cccccccc-cccc-4ccc-8ccc-cccccccccccc')$$, 'Convierte un compromiso');
+select set_config('test.entry', (select id::text from public.journal_entries where title = 'Aprobar diseño'), true);
+select lives_ok($$select public.commitment_to_task(current_setting('test.entry')::uuid)$$, 'Convierte un compromiso');
 select is((select count(*) from public.tasks where title = 'Aprobar diseño'), 1::bigint, 'La conversión crea una sola tarea');
 select ok((select count(*) > 0 from public.activity_logs where entity_type = 'journal' and summary = '' and metadata = '{}'), 'Registra la actividad sin copiar contenido');
 select throws_ok($$insert into public.resources (project_id, name, url, category) values (
@@ -33,7 +34,7 @@ select is((select count(*) from public.search_workspace('demostracion')), 0::big
 select is((select count(*) from public.search_workspace('demostracion', null, true)), 1::bigint, 'Permite consultar archivados');
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
 select is((select count(*) from public.search_workspace('demostracion', null, true)), 0::bigint, 'No devuelve datos de otra cuenta');
-select throws_ok($$select public.commitment_to_task('cccccccc-cccc-4ccc-8ccc-cccccccccccc')$$, '42501', null, 'Protege la conversión de compromisos');
+select throws_ok($$select public.commitment_to_task(current_setting('test.entry')::uuid)$$, '42501', null, 'Protege la conversión de compromisos');
 reset role;
 select * from finish();
 rollback;

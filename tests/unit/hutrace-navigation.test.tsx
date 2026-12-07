@@ -12,7 +12,7 @@ it('usa Hutrace en Inicio y permite abrir la creación de un proyecto', async ()
   const owner: User = { id: 'owner-test', aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '' }
   const session: Session = { access_token: 'test', refresh_token: 'test', token_type: 'bearer', expires_in: 0, user: owner }
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
-  for (const key of ['projects', 'clients', 'tasks']) client.setQueryData([key], [])
+  for (const key of [['projects'], ['clients'], ['tasks'], ['events'], ['journal', 'commitments'], ['activity', 'all']]) client.setQueryData(key, [])
   const interact = userEvent.setup()
   render(
     <MemoryRouter initialEntries={['/inicio']}>

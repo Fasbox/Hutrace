@@ -6,7 +6,7 @@ import { activityTime } from '@/features/productivity/format'
 import { Badge, Empty, LoadFailure, PageHeader } from '@/features/workspace/components'
 import { projectsQuery } from '@/features/workspace/repository'
 import { useChange } from '@/features/workspace/use-change'
-import { purgeable, purgeItem, refreshKeys, restoreItem, trashKinds, trashLabels, trashQuery, type TrashItem } from './trash-repository'
+import { purgeItem, refreshKeys, restoreItem, trashKinds, trashLabels, trashQuery, type TrashItem } from './trash-repository'
 
 export default function TrashPage() {
   const trash = useQuery(trashQuery)
@@ -42,8 +42,8 @@ export default function TrashPage() {
               {item.detail && <Badge>{item.detail}</Badge>}
               <Button variant="outline" size="sm" disabled={change.busy} aria-label={'Restaurar ' + item.title}
                 onClick={() => change.act(() => restoreItem(item), refreshKeys)}><RotateCcw className="size-4" />Restaurar</Button>
-              {purgeable(item.kind) && <Button variant="ghost" size="sm" disabled={change.busy} aria-label={'Eliminar definitivamente ' + item.title}
-                onClick={() => purge(item)}><Trash2 className="size-4 text-destructive" />Eliminar</Button>}
+              <Button variant="ghost" size="sm" disabled={change.busy} aria-label={'Eliminar definitivamente ' + item.title}
+                onClick={() => purge(item)}><Trash2 className="size-4 text-destructive" />Eliminar</Button>
             </li>)}
           </ul>
         </section>

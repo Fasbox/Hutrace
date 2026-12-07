@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(19);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at)
 values ('11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated', 'owner@example.test', now()),
@@ -26,6 +26,18 @@ update public.resources set deleted_at = now() where id = 'dddddddd-dddd-4ddd-8d
 select lives_ok($$select public.purge_trashed('resource', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd')$$, 'Purga un recurso de la papelera');
 select is((select count(*) from public.resources), 0::bigint, 'El recurso desaparece');
 select throws_ok($$select public.purge_trashed('task', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')$$, '23503', null, 'Una tarea activa no se purga');
+select lives_ok($$select public.reserve_attachment('viejo.txt', 'text/plain', 5, null, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, 'Reserva un archivo');
+reset role;
+update public.attachments set upload_status = 'ready', reservation_expires_at = null;
+set local role authenticated;
+select throws_ok($$select public.begin_file_purge((select id from public.attachments))$$, '23503', null, 'No purga archivos fuera de la papelera');
+update public.attachments set deleted_at = now();
+select lives_ok($$select public.begin_file_purge((select id from public.attachments))$$, 'Prepara la purga de un archivo en la papelera');
+select is((select upload_status from public.attachments), 'orphaned', 'Marca el archivo para borrar su objeto');
+select lives_ok($$select public.finish_file_purge((select id from public.attachments))$$, 'Elimina el registro cuando el objeto ya no existe');
+select is((select count(*) from public.attachments), 0::bigint, 'No queda rastro del archivo');
+update public.projects set deleted_at = now() where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+select throws_ok($$select public.purge_trashed('project', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, '23503', null, 'No purga un proyecto con contenido');
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
 select throws_ok($$select public.restore_trashed('project', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, '42501', null, 'Otra cuenta no puede restaurar');
 select throws_ok($$select public.purge_trashed('resource', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd')$$, '42501', null, 'Otra cuenta no puede purgar');

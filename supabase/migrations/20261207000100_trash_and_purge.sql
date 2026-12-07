@@ -99,6 +99,13 @@ begin
       update public.journal_entries set document_id = null where document_id = node and user_id = owner_key;
       delete from public.documents where id = node and user_id = owner_key;
     end loop;
+  elsif kind = 'project' then
+    if not exists (select 1 from public.projects where id = item_key and user_id = owner_key and deleted_at is not null) then
+      raise exception 'Item unavailable' using errcode = '23503';
+    end if;
+    delete from public.project_tags where project_id = item_key and user_id = owner_key;
+    delete from public.activity_logs where project_id = item_key and user_id = owner_key;
+    delete from public.projects where id = item_key and user_id = owner_key;
   elsif kind = 'client' then
     delete from public.clients where id = item_key and user_id = owner_key and deleted_at is not null;
     get diagnostics changed = row_count;
@@ -125,5 +132,47 @@ $$;
 
 revoke all on function public.restore_trashed(text, uuid), public.purge_trashed(text, uuid) from public, anon;
 grant execute on function public.restore_trashed(text, uuid), public.purge_trashed(text, uuid) to authenticated;
+
+create function public.begin_file_purge(file_key uuid)
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  owner_key uuid := auth.uid();
+  path text;
+begin
+  if not public.is_authorized_owner() then raise exception 'Not authorized' using errcode = '42501'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(owner_key::text, 3));
+  select storage_path into path from public.attachments
+  where id = file_key and user_id = owner_key and deleted_at is not null and upload_status = 'ready' for update;
+  if not found then raise exception 'Item unavailable' using errcode = '23503'; end if;
+  delete from public.task_attachments where attachment_id = file_key and user_id = owner_key;
+  delete from public.document_attachments where attachment_id = file_key and user_id = owner_key;
+  update public.journal_entries set attachment_id = null where attachment_id = file_key and user_id = owner_key;
+  update public.attachments set upload_status = 'orphaned', deleted_at = null, reservation_expires_at = null where id = file_key;
+  return path;
+end;
+$$;
+
+create function public.finish_file_purge(file_key uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  owner_key uuid := auth.uid();
+  file public.attachments;
+begin
+  if not public.is_authorized_owner() then raise exception 'Not authorized' using errcode = '42501'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(owner_key::text, 3));
+  select * into file from public.attachments where id = file_key and user_id = owner_key and upload_status = 'orphaned' for update;
+  if not found then raise exception 'Item unavailable' using errcode = '23503'; end if;
+  if exists (select 1 from storage.objects o where o.bucket_id = file.bucket and o.name = file.storage_path) then
+    raise exception 'Object still stored' using errcode = '55000';
+  end if;
+  delete from public.project_attachments where attachment_id = file_key and user_id = owner_key;
+  delete from public.attachments where id = file_key and user_id = owner_key;
+exception when foreign_key_violation then
+  raise exception 'Item in use' using errcode = '23503';
+end;
+$$;
+
+revoke all on function public.begin_file_purge(uuid), public.finish_file_purge(uuid) from public, anon;
+grant execute on function public.begin_file_purge(uuid), public.finish_file_purge(uuid) to authenticated;
 
 commit;

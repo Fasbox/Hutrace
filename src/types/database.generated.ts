@@ -452,6 +452,8 @@ isOneToOne: false
             commitment_to_task: { Args: { entry_key: string }; Returns: string }
             restore_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
             purge_trashed: { Args: { kind: string; item_key: string }; Returns: undefined }
+            begin_file_purge: { Args: { file_key: string }; Returns: string }
+            finish_file_purge: { Args: { file_key: string }; Returns: undefined }
             restore_workspace: { Args: { payload: Json }; Returns: Json }
             convert_note: { Args: { note_key: string; project_key: string; make_task: boolean }; Returns: string }
             search_workspace: {

@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { setDocumentTrash } from '@/features/documents/documents-repository'
 import { changeFile } from '@/features/files/files-repository'
+import { fileStorage } from '@/lib/storage/provider'
 import { getSupabaseClient } from '@/lib/supabase/client'
 
 const db = getSupabaseClient
@@ -48,8 +49,6 @@ export const trashQuery = queryOptions({
 })
 
 export const refreshKeys = ['trash', 'clients', 'projects', 'tasks', 'documents', 'files', 'journal', 'resources', 'events', 'project-files']
-/** Los archivos y proyectos no se purgan desde aquí: los archivos requieren borrar el objeto físico y los proyectos arrastran su historial. */
-export const purgeable = (kind: TrashKind) => kind !== 'file' && kind !== 'project'
 
 export async function restoreItem(item: Pick<TrashItem, 'kind' | 'id'>) {
   if (item.kind === 'document') return setDocumentTrash(item.id, false)
@@ -60,9 +59,22 @@ export async function restoreItem(item: Pick<TrashItem, 'kind' | 'id'>) {
 }
 
 export async function purgeItem(item: Pick<TrashItem, 'kind' | 'id'>) {
-  if (!purgeable(item.kind)) throw new Error('Este elemento no se puede eliminar definitivamente desde aquí.')
+  if (item.kind === 'file') return purgeFile(item.id)
   const { error } = await db().rpc('purge_trashed', { kind: item.kind, item_key: item.id })
   if (error?.code === '23514') throw new Error('Envía primero toda la rama a la papelera.')
-  if (error?.code === '23503') throw new Error('El elemento sigue en uso o ya no está disponible.')
+  if (error?.code === '23503') throw new Error(item.kind === 'project' ? 'Elimina primero todo el contenido del proyecto en la papelera.' : 'El elemento sigue en uso o ya no está disponible.')
   if (error) throw new Error('No pudimos eliminar el elemento definitivamente.')
+}
+
+/** Primero se prepara el registro, luego se borra el objeto físico y por último se elimina el registro. */
+async function purgeFile(id: string) {
+  const { data: path, error } = await db().rpc('begin_file_purge', { file_key: id })
+  if (error || !path) throw new Error('No pudimos preparar la eliminación del archivo.')
+  try {
+    await fileStorage.removeOrphan(path)
+  } catch {
+    throw new Error('No pudimos borrar el archivo guardado. Quedó disponible en la biblioteca para reintentar.')
+  }
+  const { error: finished } = await db().rpc('finish_file_purge', { file_key: id })
+  if (finished) throw new Error('El archivo se borró, pero no pudimos limpiar su registro. Inténtalo de nuevo.')
 }

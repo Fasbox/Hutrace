@@ -181,6 +181,23 @@ test('restaura y elimina definitivamente desde la papelera', async ({ page }, in
   await page.getByRole('button', { name: 'Eliminar definitivamente Recurso borrado ' + suffix }).click()
   await expect(page.getByText('Recurso borrado ' + suffix)).toHaveCount(0)
   await expect.poll(async () => (await supabase.from('resources').select('id').eq('id', resource.data.id)).data?.length).toBe(0)
+
+  await page.goto('/archivos')
+  const name = 'purga-' + suffix + '.txt'
+  await page.getByLabel('Seleccionar archivos').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('Se borra ' + suffix) })
+  await expect(page.getByRole('listitem').filter({ hasText: name })).toBeVisible()
+  const stored = await supabase.from('attachments').select('id,storage_path').eq('display_name', name).single()
+  if (!stored.data) throw new Error('No se encontró el archivo subido.')
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Enviar a la papelera ' + name }).click()
+  await page.goto('/papelera')
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Eliminar definitivamente ' + name }).click()
+  await expect(page.getByText(name)).toHaveCount(0)
+  await expect.poll(async () => (await supabase.from('attachments').select('id').eq('id', stored.data.id)).data?.length).toBe(0)
+  const folder = stored.data.storage_path.split('/').slice(0, -1).join('/')
+  const listed = await supabase.storage.from('private-files').list(folder)
+  expect(listed.data?.some((object) => object.name === stored.data.id)).toBe(false)
 })
 
 test('exporta un respaldo verificable de datos y archivos', async ({ page }, info) => {

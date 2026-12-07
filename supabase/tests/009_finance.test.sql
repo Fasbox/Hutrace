@@ -27,7 +27,7 @@ update public.finance_entries set deleted_at = now() where description = 'Antici
 select lives_ok($$select public.restore_trashed('finance', (select id from public.finance_entries where description = 'Anticipo'))$$, 'Restaura un movimiento de la papelera');
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
 select is((select count(*) from public.finance_entries) + (select count(*) from public.project_rates), 0::bigint, 'Otra cuenta no ve las finanzas');
-select throws_ok($$insert into public.finance_entries (project_id, kind, amount_minor, currency, occurred_on) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'income', 100, 'COP', '2026-12-01')$$, '42501', null, 'Otra cuenta no puede escribir');
+select throws_ok($$insert into public.finance_entries (project_id, kind, amount_minor, currency, occurred_on) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'income', 100, 'COP', '2026-12-01')$$, '23503', null, 'Otra cuenta no puede escribir');
 
 reset role;
 select * from finish();

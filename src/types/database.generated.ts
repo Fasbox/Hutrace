@@ -477,14 +477,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "completed_at": string | null,"created_at": string,"deleted_at": string | null,"description": NonNullable<Json>,"due_date": string | null,"id": string,"parent_id": string | null,"plain_text": string,"position": number,"priority": string,"project_id": string,"start_date": string | null,"status": string,"title": string,"updated_at": string,"user_id": string
+                    "completed_at": string | null,"created_at": string,"deleted_at": string | null,"description": NonNullable<Json>,"due_date": string | null,"id": string,"parent_id": string | null,"plain_text": string,"position": number,"priority": string,"project_id": string,"recurrence_every": number | null,"recurrence_unit": string | null,"start_date": string | null,"status": string,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: NonNullable<Json>,"due_date"?: string | null,"id"?: string,"parent_id"?: string | null,"plain_text"?: string,"position"?: number,"priority"?: string,"project_id": string,"start_date"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"user_id"?: string
+                    "completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: NonNullable<Json>,"due_date"?: string | null,"id"?: string,"parent_id"?: string | null,"plain_text"?: string,"position"?: number,"priority"?: string,"project_id": string,"recurrence_every"?: number | null,"recurrence_unit"?: string | null,"start_date"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: NonNullable<Json>,"due_date"?: string | null,"id"?: string,"parent_id"?: string | null,"plain_text"?: string,"position"?: number,"priority"?: string,"project_id"?: string,"start_date"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "completed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: NonNullable<Json>,"due_date"?: string | null,"id"?: string,"parent_id"?: string | null,"plain_text"?: string,"position"?: number,"priority"?: string,"project_id"?: string,"recurrence_every"?: number | null,"recurrence_unit"?: string | null,"start_date"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

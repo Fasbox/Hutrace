@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import Markdown from 'react-markdown'
 import { Button } from '@/components/ui/button'
 import { Field, FormDialog, Input, LoadFailure, Options, Select, TextArea } from '@/features/workspace/components'
-import { labelFor, priority, readForm, taskForm, taskStatus, type Project, type Task } from '@/features/workspace/model'
+import { labelFor, priority, readForm, recurrenceUnits, taskForm, taskStatus, type Project, type Task } from '@/features/workspace/model'
 import { addChecklistItem, checklistQuery, duplicateTask, saveTask, taskLinksQuery, trashTask, updateChecklistItem } from '@/features/workspace/repository'
 import { TagEditor } from '@/features/workspace/tag-editor'
 import { useChange } from '@/features/workspace/use-change'
@@ -127,6 +127,8 @@ export function TaskEditor({ task, parent, project, projects, tasks, onClose, on
         <Field label="Prioridad"><Select name="priority" defaultValue={task?.priority ?? 'medium'}><Options labels={priority} /></Select></Field>
         <Field label="Inicio"><Input type="date" name="start_date" defaultValue={task?.start_date ?? ''} /></Field>
         <Field label="Vencimiento"><Input type="date" name="due_date" defaultValue={task?.due_date ?? ''} /></Field>
+        <Field label="Repetir"><Select name="recurrence_unit" defaultValue={task?.recurrence_unit ?? ''}><Options labels={recurrenceUnits} /></Select></Field>
+        <Field label="Cada"><Input type="number" name="recurrence_every" min={1} max={365} step={1} defaultValue={task?.recurrence_every ?? ''} placeholder="1" /></Field>
       </div>
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

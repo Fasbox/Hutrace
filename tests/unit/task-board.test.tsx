@@ -18,7 +18,7 @@ it('permite cambiar el estado del Kanban con un selector', async () => {
   const task: Task = {
     id: 'task-test', user_id: 'owner-test', project_id: project.id, parent_id: null, title: 'Entregar informe',
     status: 'pending', priority: 'medium', position: 1, plain_text: '', description: [],
-    created_at: '', updated_at: '', start_date: null, due_date: null, deleted_at: null, completed_at: null,
+    created_at: '', updated_at: '', start_date: null, due_date: null, deleted_at: null, completed_at: null, recurrence_unit: null, recurrence_every: null,
   }
   client.setQueryData(['projects'], [project])
   client.setQueryData(['tasks'], [task])

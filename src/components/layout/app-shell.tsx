@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, LogOut, Menu, Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { AlertsButton } from '@/features/alerts/alerts-button'
 import { CommandPalette } from './command-palette'
 import { allNavigation, primaryNavigation, secondaryNavigation, type NavigationItem } from './navigation'
 import { Button } from '@/components/ui/button'
@@ -32,7 +33,7 @@ export function AppShell() {
       <aside inert={!mobileOpen} className={cn('fixed inset-y-0 left-0 z-50 w-[min(84vw,300px)] border-r border-border bg-sidebar p-3 transition-transform md:hidden', mobileOpen ? 'translate-x-0' : '-translate-x-full')}><div className="mb-4 flex h-12 items-center justify-between px-2"><span className="font-semibold">Hutrace</span><Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú"><ChevronLeft /></Button></div><nav className="space-y-1" onClick={() => setMobileOpen(false)}>{allNavigation.map((item) => <NavigationLink key={item.href} item={item} />)}</nav></aside>
 
       <div className={cn('transition-[padding] md:pl-64', collapsed && 'md:pl-[72px]')}>
-        <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:px-6"><Button size="icon" variant="ghost" className="md:hidden" onClick={() => setMobileOpen(true)} aria-label="Abrir menú"><Menu className="size-5" /></Button><div className="hidden min-w-28 text-sm text-muted-foreground sm:block">Hutrace <span className="px-1">/</span> <strong className="font-medium text-foreground">{current?.label ?? 'Inicio'}</strong></div><div className="flex flex-1 justify-center"><CommandPalette /></div><Button size="icon" variant="ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Cambiar tema">{theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}</Button></header>
+        <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:px-6"><Button size="icon" variant="ghost" className="md:hidden" onClick={() => setMobileOpen(true)} aria-label="Abrir menú"><Menu className="size-5" /></Button><div className="hidden min-w-28 text-sm text-muted-foreground sm:block">Hutrace <span className="px-1">/</span> <strong className="font-medium text-foreground">{current?.label ?? 'Inicio'}</strong></div><div className="flex flex-1 justify-center"><CommandPalette /></div><AlertsButton /><Button size="icon" variant="ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Cambiar tema">{theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}</Button></header>
         <main className="mx-auto min-h-[calc(100dvh-60px)] max-w-[1600px] px-4 py-6 pb-24 sm:px-6 md:pb-8 lg:px-10"><Outlet /></main>
       </div>
 

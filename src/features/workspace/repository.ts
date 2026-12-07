@@ -101,6 +101,11 @@ export async function saveTask(input: z.output<typeof taskForm>, current?: Task,
   const payload = { ...input, description, completed_at: input.status === 'completed' ? current?.completed_at ?? new Date().toISOString() : null }
 
   if (current) {
+    // La repetición y el vencimiento se guardan antes que el estado: al completar la tarea ya debe constar que se repite.
+    const { error: scheduleError } = await db().from('tasks').update({
+      start_date: input.start_date, due_date: input.due_date, recurrence_unit: input.recurrence_unit, recurrence_every: input.recurrence_every,
+    }).eq('id', current.id)
+    guard(scheduleError)
     await placeTask(current.id, input.status, null, input.project_id, {
       title: payload.title, description: payload.description, plain_text: text,
       priority: payload.priority, start_date: payload.start_date, due_date: payload.due_date,

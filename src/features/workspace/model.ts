@@ -65,9 +65,15 @@ export const taskForm = z.object({
   start_date: optionalDate,
   due_date: optionalDate,
   plain_text: z.string().trim().max(20000),
+  recurrence_unit: z.enum(['', 'day', 'week', 'month']).default('').transform((unit) => unit || null),
+  recurrence_every: z.union([z.literal(''), z.coerce.number().int('Usa un número entero de repeticiones.').min(1, 'Repite al menos cada 1.').max(365, 'Repite como máximo cada 365.')]).default('').transform((every) => every === '' ? null : every),
 }).refine((value) => !value.start_date || !value.due_date || value.due_date >= value.start_date, {
   message: 'El vencimiento debe ser posterior o igual al inicio.',
-})
+}).refine((value) => !value.recurrence_unit || Boolean(value.due_date), {
+  message: 'Para repetir una tarea necesitas un vencimiento.',
+}).transform((value) => value.recurrence_unit ? { ...value, recurrence_every: value.recurrence_every ?? 1 } : { ...value, recurrence_every: null })
+
+export const recurrenceUnits = { '': 'No se repite', day: 'Cada día(s)', week: 'Cada semana(s)', month: 'Cada mes(es)' }
 
 export function readForm<T>(schema: z.ZodType<T>, form: HTMLFormElement): T {
   const result = schema.safeParse(Object.fromEntries(new FormData(form)))

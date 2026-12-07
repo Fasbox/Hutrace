@@ -47,10 +47,32 @@ La persona propietaria confirmó que pudo entrar desde su navegador.
 - El editor y la vista previa cargan sus paquetes al abrirlos. La compilación todavía advierte sobre el tamaño del paquete principal y el del editor.
 - El [PR #2](https://github.com/Fasbox/Hutrace/pull/2) se basa en la Fase 1. La publicación queda pendiente.
 
-## Fase 3 en desarrollo (rama `fase-3-hutrace`, sin validar)
+## Fase 3 validada en CI (rama `fase-3-hutrace`)
 
-- Migración `20261206000300` (commit `4998fd5`): relaciones de bitácora, `search_workspace`, `convert_note`, `commitment_to_task`, restricciones de recursos y eventos, y pruebas pgTAP `004`. **Aún no se ha aplicado ni probado**: no hay Docker local y CI no ha corrido esta rama.
-- Conectado en la interfaz: rutas `/notas` y `/calendario` con entradas de navegación; paneles de Bitácora, Recursos y Calendario en cada proyecto; Inicio con próximos eventos, compromisos por convertir, actividad reciente y accesos a nota/evento; la paleta Ctrl/Cmd+K busca en clientes, proyectos, tareas, documentos, notas, archivos y bitácora mediante `search_workspace`.
-- Notas rápidas reutilizan el editor de documentos (`kind="note"`) con conversión a tarea o documento.
-- Verificación local: lint, typecheck, build, 10 pruebas unitarias y 6 de Playwright (acceso) correctas. La advertencia de tamaño de chunk persiste.
-- Pendiente: aplicar la migración y pasar pgTAP en CI, recorrido autenticado de las pantallas nuevas (ninguna se ha probado con datos reales), pruebas unitarias de `calendar-model`, y validar la paleta con búsqueda real. No hay vista de resultados de búsqueda dedicada, exportación ni papelera global (Fase 4).
+- Migración `20261206000300`: relaciones de la bitácora, `search_workspace` (sin acentos y por prefijo), `convert_note`, `commitment_to_task`, restricciones de recursos y eventos, y registro de actividad sin contenido.
+- Interfaz: notas rápidas (`/notas`, sobre el editor de documentos), bitácora, recursos y calendario por proyecto, calendario global (`/calendario`), Inicio con eventos, compromisos y actividad reciente, y paleta Ctrl/Cmd+K con búsqueda real.
+- CI aplicó la migración en Supabase temporal y pasó pgTAP y los recorridos autenticados de bitácora, recursos, calendario, notas y paleta. El primer intento de CI de Codex había fallado porque la prueba pgTAP insertaba `id` en `journal_entries`; se corrigió la prueba, no la migración.
+- Vitest cubre el modelo de calendario (zona de Bogotá, rangos de varios días, cuadrícula mensual).
+
+## Fase 4 en curso (misma rama, validada en CI)
+
+- **Papelera** (`/papelera`): lista elementos eliminados de todo el espacio. Restaurar valida el padre (`restore_trashed`, `set_document_trash`). Eliminar definitivamente (`purge_trashed`, `begin_file_purge`/`finish_file_purge`) pide confirmación, filtra por propietario, exige estar en la papelera y borra ramas completas de tareas y páginas. Los archivos borran primero el objeto físico y luego el registro. Los proyectos solo se purgan cuando no queda contenido.
+- **Respaldo**: Configuración exporta datos (JSON versionado con manifiesto y SHA-256) y archivos por lotes de 64 MiB con verificación de integridad. Se añadió `fflate` (MIT).
+- **Restauración**: `restore_workspace` reconstruye todo en una transacción y solo en un espacio vacío; el navegador verifica hashes antes de enviar nada y luego sube los originales por el flujo de reserva existente. Detalles en `docs/BACKUP_AND_RECOVERY.md`.
+- **Rendimiento**: el paquete principal bajó de 735 kB a 223 kB (67 kB gzip) separando React, Supabase y TanStack Query. El editor por bloques (1,04 MB, 316 kB gzip) y la vista de PDF siguen cargándose solo al abrirlos; el límite de aviso de Vite se fijó en 1100 kB por esa razón.
+- **Responsive y accesibilidad**: una prueba de Playwright recorre las 10 rutas privadas en claro y oscuro, en escritorio y móvil, y exige cero desbordamiento horizontal y cero violaciones axe WCAG A/AA graves o críticas (`@axe-core/playwright`, MPL-2.0, solo desarrollo).
+- **Seguridad**: `npm audit` sin vulnerabilidades. No se subieron secretos (`.env.local` está ignorado). Las funciones nuevas son `security definer` con `search_path` vacío, ejecución solo para `authenticated` y comprobación de propietario autorizado.
+
+## Verificación real más reciente (commit `7f94763`)
+
+- Local: lint, typecheck, build y 23 pruebas de Vitest correctas. En Windows, la primera ejecución de `npm run test` tras `lint` falla a veces con `Cannot read properties of undefined (reading 'config')`; la segunda pasa siempre. Se fijó `pool: 'forks'` y no se ha podido eliminar del todo.
+- CI (GitHub Actions) en verde: `web` y `database`. pgTAP 001–006 (incluidas papelera, purga y restauración), Playwright autenticado en escritorio y móvil (documentos, archivos, bitácora, recursos, calendario, notas, paleta, papelera, purga de archivos, respaldo verificable, auditoría de rutas).
+- No hay Docker local: `db:reset` y `db:test` solo se han ejecutado en CI.
+- `src/types/database.generated.ts` incluye a mano las firmas de `restore_trashed`, `purge_trashed`, `begin_file_purge`, `finish_file_purge` y `restore_workspace`. Conviene reemplazarlo por el artefacto `database-types` de CI.
+
+## Pendiente antes de producción
+
+- Aplicar las migraciones `20261206000300`, `20261207000100` y `20261207000200` en Supabase alojado (ver `docs/DEPLOYMENT.md`) y probar un ciclo exportar-restaurar en un proyecto aislado.
+- Probar manualmente Google OAuth real, lectores de pantalla y los anchos 320/390/768/1024/1440/1920 px.
+- Exportación de documentos a Markdown y restauración que combine con datos existentes no están implementadas.
+- Fase 5 (tiempo, finanzas, plantillas, versiones, recurrencia y avisos) no se ha iniciado.

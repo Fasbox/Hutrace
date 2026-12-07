@@ -70,3 +70,12 @@ Restaura un despliegue anterior desde **Cloudflare Pages → Deployments**. Para
 Puedes conectar Vite al Supabase alojado copiando `.env.example` a `.env.local` y completando las dos variables públicas con los valores del proyecto. Para probar Google en local, autoriza exactamente el origen de Vite en Google y su ruta `/auth/callback` en Supabase. Las escrituras que hagas desde Vite con esa configuración afectan al proyecto alojado.
 
 Docker Desktop es opcional. Instálalo si quieres levantar otra base en tu PC para ensayar cambios sin escribir en el proyecto alojado. En esa base, usa `npm.cmd run db:start`, `npm.cmd run db:test` y `npm.cmd run db:types`. `db:reset` borra los datos de la base local y se reserva para bases desechables. [Docker Desktop para Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
+
+## Actualizar el entorno alojado a una fase nueva
+
+1. Exporta un respaldo desde **Configuración → Respaldo** (datos y archivos) y guárdalo fuera del navegador.
+2. Confirma que CI está en verde en la rama que vas a publicar.
+3. Revisa el ensayo: `npx.cmd supabase db push --remote --dry-run`. Deben aparecer solo las migraciones nuevas, en orden.
+4. Aplica con `npx.cmd supabase db push --remote` y vuelve a abrir Hutrace. Las migraciones nunca se reescriben: un error se corrige con otra migración.
+5. Verifica `private-files` como privado, abre Papelera y Configuración, y prueba un ciclo exportar-restaurar en un proyecto Supabase aislado antes de confiar en el respaldo.
+6. Pages compila al hacer push a `main`; fusiona la rama solo después de aplicar las migraciones.

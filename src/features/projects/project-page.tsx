@@ -13,7 +13,10 @@ import { ProjectEditor } from './project-editor'
 
 const DocumentsWorkspace = lazy(() => import('@/features/documents/documents-page').then(({ DocumentsWorkspace }) => ({ default: DocumentsWorkspace })))
 const FilesWorkspace = lazy(() => import('@/features/files/files-page').then(({ FilesWorkspace }) => ({ default: FilesWorkspace })))
-const views = { resumen: 'Resumen', tareas: 'Tareas', documentos: 'Documentos', archivos: 'Archivos' }
+const JournalPanel = lazy(() => import('@/features/productivity/journal-panel'))
+const ResourcesPanel = lazy(() => import('@/features/productivity/resources-panel'))
+const CalendarWorkspace = lazy(() => import('@/features/productivity/calendar-page').then(({ CalendarWorkspace }) => ({ default: CalendarWorkspace })))
+const views = { resumen: 'Resumen', tareas: 'Tareas', documentos: 'Documentos', archivos: 'Archivos', bitacora: 'Bitácora', recursos: 'Recursos', calendario: 'Calendario' }
 
 export default function ProjectPage() {
   const { projectId } = useParams()
@@ -62,6 +65,12 @@ export default function ProjectPage() {
         </div>
         {panel === 'tareas' ? <TasksWorkspace key={project.id} projectId={project.id} /> : panel === 'documentos' ? (
           <Suspense fallback={<RouteSkeleton />}><DocumentsWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
+        ) : panel === 'bitacora' ? (
+          <Suspense fallback={<RouteSkeleton />}><JournalPanel key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
+        ) : panel === 'recursos' ? (
+          <Suspense fallback={<RouteSkeleton />}><ResourcesPanel key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
+        ) : panel === 'calendario' ? (
+          <Suspense fallback={<RouteSkeleton />}><CalendarWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
         ) : panel === 'archivos' ? (
           <Suspense fallback={<RouteSkeleton />}><FilesWorkspace key={project.id} projectId={project.id} readOnly={Boolean(project.archived_at)} /></Suspense>
         ) : (

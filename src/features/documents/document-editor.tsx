@@ -13,7 +13,7 @@ import { filesQuery, getAttachment, readFile, uploadAttachment } from '@/feature
 import { useTheme } from '@/features/settings/theme-context'
 import { attachmentId, fileReference, isPreviewImage } from '@/lib/storage/file-rules'
 import type { Json } from '@/types/database.generated'
-import { getDocument, saveRevision, type DocumentEntry, type DocumentRecord } from './documents-repository'
+import { documentHref, getDocument, saveRevision, type DocumentEntry, type DocumentRecord } from './documents-repository'
 import { schema, toEditorBlocks } from './editor-schema'
 import { RevisionSave } from './revision-save'
 import '@blocknote/mantine/style.css'
@@ -67,7 +67,7 @@ function jsonContent(content: unknown) {
 }
 
 function storedLink(href: string) {
-  return /^(https?:\/\/|mailto:)/i.test(href) || /^\/documentos\?doc=[a-f0-9-]{36}$/.test(href)
+  return /^(https?:\/\/|mailto:)/i.test(href) || /^\/(documentos|notas)\?doc=[a-f0-9-]{36}$/.test(href)
 }
 
 function systemDark() { return window.matchMedia('(prefers-color-scheme: dark)').matches }
@@ -100,7 +100,7 @@ function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
     async (revision, content) => {
       const current = await saveRevision(record.id, revision, content)
       cache.setQueryData<DocumentRecord>(['document', record.id], (entry) => entry && entry.revision < current ? { ...entry, revision: current, content: content as NonNullable<Json> } : entry)
-      void cache.invalidateQueries({ queryKey: ['project-files'] })
+      void Promise.all(['project-files', 'documents', 'activity', 'workspace-search'].map((key) => cache.invalidateQueries({ queryKey: [key] })))
       return current
     },
   ))
@@ -249,7 +249,7 @@ function Editor({ record, pages, readOnly, onSaveState }: EditorProps) {
         const target = pages.find((page) => page.id === new FormData(form).get('page'))
         if (!target) throw new Error('Selecciona un documento.')
         const at = editor.getTextCursorPosition().block
-        editor.insertBlocks([{ type: 'paragraph', content: [{ type: 'link', href: '/documentos?doc=' + target.id,
+        editor.insertBlocks([{ type: 'paragraph', content: [{ type: 'link', href: documentHref(target),
           content: [{ type: 'text', text: target.title, styles: {} }] }] }], at, 'after')
         return Promise.resolve()
       }}>

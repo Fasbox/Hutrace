@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { documentsQuery } from '@/features/documents/documents-repository'
+import { documentHref, documentsQuery } from '@/features/documents/documents-repository'
 import { FilePreview } from '@/features/files/file-preview'
 import { downloadFile, filesQuery, type Attachment } from '@/features/files/files-repository'
 import { UploadControl } from '@/features/files/upload-control'
@@ -64,12 +64,12 @@ export default function TaskMaterials({ task, readOnly = false }: { task: Task; 
   const busy = change.busy || documents.isPending || files.isPending || docLinks.isPending || fileLinks.isPending
   return <>
     <section className="grid gap-2 border-t border-border px-5 py-4">
-      <h3 className="text-sm font-semibold">Documentos vinculados</h3>
+      <h3 className="text-sm font-semibold">Documentos y notas vinculados</h3>
       {!documentIds.length && !busy && <p className="text-sm text-muted-foreground">Sin documentos vinculados.</p>}
       <ul className="grid gap-1">{documentIds.map((id) => {
         const document = pages.find((item) => item.id === id)
         return <li key={id} className="flex items-center gap-2 text-sm">
-          {document ? <Link className="min-w-0 flex-1 wrap-anywhere text-primary hover:underline" to={'/documentos?doc=' + id} target="_blank" rel="noopener noreferrer">{document.title}</Link> :
+          {document ? <Link className="min-w-0 flex-1 wrap-anywhere text-primary hover:underline" to={documentHref(document)} target="_blank" rel="noopener noreferrer">{document.title}</Link> :
             <span className="flex-1 text-muted-foreground">Documento no disponible</span>}
           {!readOnly && <Button type="button" size="icon" variant="ghost" aria-label={'Quitar enlace a ' + (document?.title ?? 'documento')} disabled={busy}
             onClick={() => change.act(() => updateDocumentLink(task.id, id, true), ['task-documents'])}><X className="size-4" /></Button>}

@@ -38,7 +38,7 @@ export function UploadControl({ project, folder, uploaded, drop = false }: {
     } finally {
       controller.current = undefined
       setCurrent('')
-      await Promise.all(['files', 'project-files', 'storage-usage', 'task-attachments'].map((key) => cache.invalidateQueries({ queryKey: [key] })))
+      await Promise.all(['files', 'project-files', 'storage-usage', 'task-attachments', 'activity', 'workspace-search'].map((key) => cache.invalidateQueries({ queryKey: [key] })))
     }
   }
 

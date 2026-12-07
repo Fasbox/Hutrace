@@ -1,4 +1,4 @@
-import { CheckSquare2, FileText, FolderKanban, FolderOpen, Home, Settings, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, CheckSquare2, FileText, NotebookPen, FolderKanban, FolderOpen, Home, Settings, UserRound, type LucideIcon } from 'lucide-react'
 
 export type NavigationItem = { label: string; href: string; icon: LucideIcon }
 
@@ -8,6 +8,8 @@ export const primaryNavigation: NavigationItem[] = [
   { label: 'Mis tareas', href: '/tareas', icon: CheckSquare2 },
   { label: 'Clientes', href: '/clientes', icon: UserRound },
   { label: 'Documentos', href: '/documentos', icon: FileText },
+  { label: 'Notas', href: '/notas', icon: NotebookPen },
+  { label: 'Calendario', href: '/calendario', icon: CalendarDays },
   { label: 'Archivos', href: '/archivos', icon: FolderOpen },
 ]
 

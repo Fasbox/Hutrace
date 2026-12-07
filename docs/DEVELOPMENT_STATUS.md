@@ -46,3 +46,11 @@ La persona propietaria confirmó que pudo entrar desde su navegador.
 - Pasaron lint, typecheck, compilación, 10 pruebas unitarias y 6 pruebas de acceso en Chromium de escritorio y móvil. CI aplicó las migraciones en Supabase temporal, pasó 61 comprobaciones pgTAP y generó los tipos del cliente. En ese mismo entorno pasaron los 2 recorridos autenticados, uno por tamaño de pantalla, con edición, imagen pegada, descarga privada, vista previa de PDF y restauración.
 - El editor y la vista previa cargan sus paquetes al abrirlos. La compilación todavía advierte sobre el tamaño del paquete principal y el del editor.
 - El [PR #2](https://github.com/Fasbox/Hutrace/pull/2) se basa en la Fase 1. La publicación queda pendiente.
+
+## Fase 3 en desarrollo (rama `fase-3-hutrace`, sin validar)
+
+- Migración `20261206000300` (commit `4998fd5`): relaciones de bitácora, `search_workspace`, `convert_note`, `commitment_to_task`, restricciones de recursos y eventos, y pruebas pgTAP `004`. **Aún no se ha aplicado ni probado**: no hay Docker local y CI no ha corrido esta rama.
+- Conectado en la interfaz: rutas `/notas` y `/calendario` con entradas de navegación; paneles de Bitácora, Recursos y Calendario en cada proyecto; Inicio con próximos eventos, compromisos por convertir, actividad reciente y accesos a nota/evento; la paleta Ctrl/Cmd+K busca en clientes, proyectos, tareas, documentos, notas, archivos y bitácora mediante `search_workspace`.
+- Notas rápidas reutilizan el editor de documentos (`kind="note"`) con conversión a tarea o documento.
+- Verificación local: lint, typecheck, build, 10 pruebas unitarias y 6 de Playwright (acceso) correctas. La advertencia de tamaño de chunk persiste.
+- Pendiente: aplicar la migración y pasar pgTAP en CI, recorrido autenticado de las pantallas nuevas (ninguna se ha probado con datos reales), pruebas unitarias de `calendar-model`, y validar la paleta con búsqueda real. No hay vista de resultados de búsqueda dedicada, exportación ni papelera global (Fase 4).

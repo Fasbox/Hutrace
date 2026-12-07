@@ -179,14 +179,14 @@ isOneToOne: false
                   ]
                 },"journal_entries": {
                   Row: {
-                    "content": NonNullable<Json>,"created_at": string,"deleted_at": string | null,"entry_type": string,"id": string,"is_system": boolean,"occurred_at": string,"plain_text": string,"project_id": string,"title": string,"updated_at": string,"user_id": string
+                    "attachment_id": string | null,"converted_task_id": string | null,"document_id": string | null,"task_id": string | null,"content": NonNullable<Json>,"created_at": string,"deleted_at": string | null,"entry_type": string,"id": string,"is_system": boolean,"occurred_at": string,"plain_text": string,"project_id": string,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"deleted_at"?: string | null,"entry_type": string,"id"?: string,"is_system"?: boolean,"occurred_at"?: string,"plain_text"?: string,"project_id": string,"title": string,"updated_at"?: string,"user_id"?: string
+                    "attachment_id"?: string | null,"converted_task_id"?: string | null,"document_id"?: string | null,"task_id"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"deleted_at"?: string | null,"entry_type": string,"id"?: string,"is_system"?: boolean,"occurred_at"?: string,"plain_text"?: string,"project_id": string,"title": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"deleted_at"?: string | null,"entry_type"?: string,"id"?: string,"is_system"?: boolean,"occurred_at"?: string,"plain_text"?: string,"project_id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "attachment_id"?: string | null,"converted_task_id"?: string | null,"document_id"?: string | null,"task_id"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"deleted_at"?: string | null,"entry_type"?: string,"id"?: string,"is_system"?: boolean,"occurred_at"?: string,"plain_text"?: string,"project_id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -449,6 +449,12 @@ isOneToOne: false
                 }
           }
           Functions: {
+            commitment_to_task: { Args: { entry_key: string }; Returns: string }
+            convert_note: { Args: { note_key: string; project_key: string; make_task: boolean }; Returns: string }
+            search_workspace: {
+              Args: { phrase: string; kind_filter?: string; include_archived?: boolean }
+              Returns: { kind: string; id: string; title: string; project_id: string | null }[]
+            }
             "attachment_usage":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

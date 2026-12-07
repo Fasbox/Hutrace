@@ -14,6 +14,8 @@ const TasksPage = lazy(() => import('@/features/tasks/tasks-page'))
 const SettingsPage = lazy(() => import('@/features/settings/settings-page'))
 const DocumentsPage = lazy(() => import('@/features/documents/documents-page'))
 const FilesPage = lazy(() => import('@/features/files/files-page'))
+const NotesPage = lazy(() => import('@/features/documents/documents-page').then(({ NotesPage }) => ({ default: NotesPage })))
+const CalendarPage = lazy(() => import('@/features/productivity/calendar-page'))
 
 export default function App() {
   return (
@@ -29,6 +31,8 @@ export default function App() {
           <Route path="/proyectos/:projectId" element={<Suspense fallback={<RouteSkeleton />}><ProjectPage /></Suspense>} />
           <Route path="/tareas" element={<Suspense fallback={<RouteSkeleton />}><TasksPage /></Suspense>} />
           <Route path="/documentos" element={<Suspense fallback={<RouteSkeleton />}><DocumentsPage /></Suspense>} />
+          <Route path="/notas" element={<Suspense fallback={<RouteSkeleton />}><NotesPage /></Suspense>} />
+          <Route path="/calendario" element={<Suspense fallback={<RouteSkeleton />}><CalendarPage /></Suspense>} />
           <Route path="/archivos" element={<Suspense fallback={<RouteSkeleton />}><FilesPage /></Suspense>} />
           <Route path="/configuracion" element={<Suspense fallback={<RouteSkeleton />}><SettingsPage /></Suspense>} />
           <Route path="*" element={<Navigate to="/inicio" replace />} />
